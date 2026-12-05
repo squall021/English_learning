@@ -1,3 +1,6 @@
+import { grammarBasics } from "./grammar-basics.mjs";
+import { grammarTimeAndPlace } from "./grammar-time-and-place.mjs";
+
 const beVerb = {
   id: "grammar-be-verb",
   number: 1,
@@ -12,10 +15,12 @@ const beVerb = {
       { speaker: "明", en: "Yes, I am. She's a new member, too.", zh: "是啊。她也是新成員。" },
     ],
     rule: "先看主詞是誰，再選 `am`、`is` 或 `are`。這些字可以和身分、狀態或來自哪裡的說法一起用。",
+    caption: "主詞和 `be` 動詞的搭配",
+    headings: ["主詞", "`be` 動詞", "例句"],
     patterns: [
-      { subject: "`I`", verb: "am", example: "I am from Tainan.", zh: "我來自台南。" },
-      { subject: "`he`、`she`、`it` 或單數名詞", verb: "is", example: "She is a new member.", zh: "她是新成員。" },
-      { subject: "`you`、`we`、`they` 或複數名詞", verb: "are", example: "They are new members.", zh: "他們是新成員。" },
+      { label: "`I`", form: "`am`", example: "I am from Tainan.", zh: "我來自台南。" },
+      { label: "`he`、`she`、`it` 或單數名詞", form: "`is`", example: "She is a new member.", zh: "她是新成員。" },
+      { label: "`you`、`we`、`they` 或複數名詞", form: "`are`", example: "They are new members.", zh: "他們是新成員。" },
     ],
     note: "口語常用縮寫，例如 `I'm`（`I am`）、`she's`（`she is`）和 `they're`（`they are`）。",
     comparisons: [
@@ -84,4 +89,4 @@ const beVerb = {
   relatedLesson: "introductions",
 };
 
-export const grammar = [beVerb];
+export const grammar = [beVerb, ...grammarBasics, ...grammarTimeAndPlace];

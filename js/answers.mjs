@@ -1,9 +1,9 @@
 const contractions = {
-  "i'm": "i am", "you're": "you are", "we're": "we are",
-  "i'd": "i would", "we'd": "we would", "i'll": "i will", "that'll": "that will",
+  "i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are",
+  "i'd": "i would", "we'd": "we would", "i'll": "i will", "we'll": "we will", "that'll": "that will",
   "what's": "what is", "where's": "where is", "let's": "let us",
-  "it's": "it is", "that's": "that is", "doesn't": "does not",
-  "can't": "cannot", "couldn't": "could not", "won't": "will not", "don't": "do not",
+  "it's": "it is", "that's": "that is", "there's": "there is", "doesn't": "does not",
+  "can't": "cannot", "couldn't": "could not", "won't": "will not", "don't": "do not", "didn't": "did not",
 };
 
 export function normalizeAnswer(value) {

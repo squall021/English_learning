@@ -191,7 +191,7 @@ function renderArtifact(artifact) {
   if (artifact.type === "menu") {
     return `<div class="artifact artifact-menu" lang="en"><table>
       <caption>${title}<small lang="zh-Hant">價格以新台幣計</small></caption>
-      <thead><tr><th scope="col">Drink</th>${artifact.sizes.map((size) => `<th scope="col">${html(size)}</th>`).join("")}</tr></thead>
+      <thead><tr><th scope="col">${html(artifact.itemHeading ?? "Drink")}</th>${artifact.sizes.map((size) => `<th scope="col">${html(size)}</th>`).join("")}</tr></thead>
       <tbody>${artifact.rows.map(([item, ...prices]) => `<tr><th scope="row">${html(item)}</th>${prices.map((price) => `<td>${html(price)}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>`;
   }
@@ -238,7 +238,7 @@ function renderDrills(lesson) {
   </section>`;
 }
 
-function renderGrammar({ context, examples, rule, patterns, note, comparisons }) {
+function renderGrammar({ context, examples, rule, caption, headings = ["用法", "句型", "例句"], patterns, note, comparisons }) {
   return `<section class="lesson-section" aria-labelledby="grammar-examples-title">
     <div class="step-heading"><span class="step-number" aria-hidden="true">01</span><h2 id="grammar-examples-title">生活例句</h2></div>
     <p class="section-intro">${prose(context)}</p>
@@ -250,10 +250,10 @@ function renderGrammar({ context, examples, rule, patterns, note, comparisons })
     <div class="step-heading"><span class="step-number" aria-hidden="true">02</span><h2 id="grammar-rule-title">繁中拆解</h2></div>
     <p class="section-intro">${prose(rule)}</p>
     <table class="grammar-patterns">
-      <caption>主詞和 ${english("be")} 動詞的搭配</caption>
-      <thead><tr><th scope="col">主詞</th><th scope="col">${english("be")} 動詞</th><th scope="col">例句</th></tr></thead>
-      <tbody>${patterns.map(({ subject, verb, example, zh }) => `<tr>
-        <th scope="row">${prose(subject)}</th><td lang="en" class="grammar-verb">${html(verb)}</td>
+      <caption>${prose(caption)}</caption>
+      <thead><tr>${headings.map((heading) => `<th scope="col">${prose(heading)}</th>`).join("")}</tr></thead>
+      <tbody>${patterns.map(({ label, form, example, zh }) => `<tr>
+        <th scope="row">${prose(label)}</th><td class="grammar-form">${prose(form)}</td>
         <td>${english(example)}<small>${prose(zh)}</small></td>
       </tr>`).join("")}</tbody>
     </table>
@@ -333,7 +333,7 @@ function renderLesson(lesson) {
           <p>本課題目全部通過後，課程會標記為已完成。</p>
           <div class="end-links"><a href="${pathLink(lesson.path)}">回課程列表</a>
             ${next ? `<a class="button button-primary" href="${courseLink(next.id)}">下一課：${html(next.title)} ${arrow}</a>` : ""}
-            ${related ? `<a class="button button-primary" href="${courseLink(related.id)}">續練會話・${html(related.title)} ${arrow}</a>` : ""}</div>
+            ${related ? `<a href="${courseLink(related.id)}">續練會話・${html(related.title)} ${arrow}</a>` : ""}</div>
         </div>
       </article>
     </div>`);

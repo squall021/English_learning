@@ -268,7 +268,7 @@ img { display: block; max-inline-size: 100%; }
 }
 .grammar-patterns thead { background: var(--blue-pale); }
 .grammar-patterns tbody th { font-weight: 650; }
-.grammar-verb { color: var(--coral-ink); font-weight: 800; }
+.grammar-form { color: var(--coral-ink); font-weight: 800; }
 .grammar-patterns small { display: block; color: var(--muted); font-size: .87rem; }
 .grammar-note { margin-block-start: .65rem; color: var(--muted); }
 .grammar-comparisons {

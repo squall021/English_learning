@@ -2,7 +2,7 @@
 
 ## 已實作課程
 
-網站由 `courses/index.mjs` 載入六堂生活會話、四個發音與拼讀單元及一堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話課可從任一課開始，發音與拼讀可依下列順序練習。
+網站由 `courses/index.mjs` 載入六堂生活會話、四個發音與拼讀單元及十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
 
 | 課程 ID | 分類 | 標題 | 學習目標 | 來源檔 |
 | --- | --- | --- | --- | --- |
@@ -17,6 +17,15 @@
 | `letter-groups` | 發音與拼讀 03 | 常見字母組合 | 從 `sh`、`ch` 與 `th` 的線索辨認接駁車指標。 | [發音教材](courses/phonics.mjs) |
 | `word-stress` | 發音與拼讀 04 | 單字重音 | 聽出雙音節單字的重拍，跟讀買車票的短句。 | [發音教材](courses/phonics.mjs) |
 | `grammar-be-verb` | 基礎文法 01 | 主詞與 be 動詞 | 用 `am`、`is`、`are` 說明身分、狀態或來自哪裡，並問對方是不是新成員。 | [文法教材](courses/grammar.mjs) |
+| `grammar-present-simple` | 基礎文法 02 | 現在簡單式 | 說明自己和家人的通勤習慣，練習第三人稱單數的動詞變化。 | [文法教材](courses/grammar-basics.mjs) |
+| `grammar-do-does` | 基礎文法 03 | 用 do／does 問問題和回答 | 問店家週日是否營業，並練習肯定和否定短答。 | [文法教材](courses/grammar-basics.mjs) |
+| `grammar-articles-plurals` | 基礎文法 04 | a／an 和名詞單複數 | 讀早餐菜單，點一份餐點和兩份配餐。 | [文法教材](courses/grammar-basics.mjs) |
+| `grammar-can-could` | 基礎文法 05 | 用 can／could 提出請求 | 在服飾店請求試穿，或請店員拿另一個尺寸。 | [文法教材](courses/grammar-basics.mjs) |
+| `grammar-time-prepositions` | 基礎文法 06 | 時間介系詞 at／on／in | 寫簡訊確認見面的星期、時段與鐘點。 | [文法教材](courses/grammar-basics.mjs) |
+| `grammar-there-is-are` | 基礎文法 07 | There is／There are 與地點 | 從車站指示牌找出設施，用英文說出數量和位置。 | [文法教材](courses/grammar-time-and-place.mjs) |
+| `grammar-present-continuous` | 基礎文法 08 | 現在進行式 | 回覆朋友自己正在等公車，並區分當下的動作和日常習慣。 | [文法教材](courses/grammar-time-and-place.mjs) |
+| `grammar-past-simple` | 基礎文法 09 | 過去簡單式 | 向失物招領櫃檯交代東西忘在哪裡和何時發現。 | [文法教材](courses/grammar-time-and-place.mjs) |
+| `grammar-future-plans` | 基礎文法 10 | 用 be going to 和 will 說計畫 | 說明已打算搭捷運，並確認改到新的出口會合。 | [文法教材](courses/grammar-time-and-place.mjs) |
 
 基礎文法課程的文法範圍參照[十二年國教英語文課綱附錄六](https://stv.naer.edu.tw/data/course_outline/pta_18518_3555074_59836.pdf#page=70)，生活任務的難度參照[全民英檢初級的能力描述](https://www.gept.org.tw/Exam_intro/t01_introduction.asp)。
 
