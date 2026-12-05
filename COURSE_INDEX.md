@@ -2,7 +2,7 @@
 
 ## 已實作課程
 
-網站由 `courses/index.mjs` 載入六堂生活會話、四個發音與拼讀單元及十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
+網站由 `courses/index.mjs` 載入六堂生活會話、四個發音與拼讀單元及二十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
 
 | 課程 ID | 分類 | 標題 | 學習目標 | 來源檔 |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,16 @@
 | `grammar-present-continuous` | 基礎文法 08 | 現在進行式 | 回覆朋友自己正在等公車，並區分當下的動作和日常習慣。 | [文法教材](courses/grammar-time-and-place.mjs) |
 | `grammar-past-simple` | 基礎文法 09 | 過去簡單式 | 向失物招領櫃檯交代東西忘在哪裡和何時發現。 | [文法教材](courses/grammar-time-and-place.mjs) |
 | `grammar-future-plans` | 基礎文法 10 | 用 be going to 和 will 說計畫 | 說明已打算搭捷運，並確認改到新的出口會合。 | [文法教材](courses/grammar-time-and-place.mjs) |
+| `grammar-wh-questions` | 基礎文法 11 | 疑問詞問句 | 問售票處位置、發車時間與月台。 | [文法教材](courses/grammar-questions-quantity.mjs) |
+| `grammar-some-any` | 基礎文法 12 | 可數與不可數名詞 some／any | 告訴家人冰箱有哪些食材，並確認是否還有牛奶。 | [文法教材](courses/grammar-questions-quantity.mjs) |
+| `grammar-how-many-much` | 基礎文法 13 | 用 how many／how much 詢問數量 | 問社團活動需要幾個杯子和多少飲用水。 | [文法教材](courses/grammar-questions-quantity.mjs) |
+| `grammar-a-an-the` | 基礎文法 14 | a／an 和 the 怎麼選 | 先說買了什麼，再用 `the` 指出哪份餐點給朋友。 | [文法教材](courses/grammar-questions-quantity.mjs) |
+| `grammar-comparatives-superlatives` | 基礎文法 15 | 比較級與最高級 | 根據行程表比較交通方式，推薦最快的方案。 | [文法教材](courses/grammar-questions-quantity.mjs) |
+| `grammar-should-have-to` | 基礎文法 16 | 用 should／have to 說建議和要求 | 轉述報到規定與準備建議。 | [文法教材](courses/grammar-plans-experiences.mjs) |
+| `grammar-because-so-but` | 基礎文法 17 | 用 because／so／but 連接句子 | 寫簡訊說明改期原因，並提出新的見面日期。 | [文法教材](courses/grammar-plans-experiences.mjs) |
+| `grammar-enjoy-want-to` | 基礎文法 18 | 動名詞與不定詞 enjoy／want to | 在社團報名時說明喜歡的活動與接下來想做的事。 | [文法教材](courses/grammar-plans-experiences.mjs) |
+| `grammar-past-continuous` | 基礎文法 19 | 過去進行式搭配過去簡單式 | 告訴朋友開始下雨時自己正在做什麼。 | [文法教材](courses/grammar-plans-experiences.mjs) |
+| `grammar-present-perfect-experience` | 基礎文法 20 | 現在完成式入門：談去過的地方 | 先問有沒有去過台南，再追問是什麼時候去的。 | [文法教材](courses/grammar-plans-experiences.mjs) |
 
 基礎文法課程的文法範圍參照[十二年國教英語文課綱附錄六](https://stv.naer.edu.tw/data/course_outline/pta_18518_3555074_59836.pdf#page=70)，生活任務的難度參照[全民英檢初級的能力描述](https://www.gept.org.tw/Exam_intro/t01_introduction.asp)。
 

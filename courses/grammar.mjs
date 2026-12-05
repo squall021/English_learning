@@ -1,5 +1,7 @@
 import { grammarBasics } from "./grammar-basics.mjs";
 import { grammarTimeAndPlace } from "./grammar-time-and-place.mjs";
+import { grammarQuestionsAndQuantity } from "./grammar-questions-quantity.mjs";
+import { grammarPlansAndExperiences } from "./grammar-plans-experiences.mjs";
 
 const beVerb = {
   id: "grammar-be-verb",
@@ -89,4 +91,10 @@ const beVerb = {
   relatedLesson: "introductions",
 };
 
-export const grammar = [beVerb, ...grammarBasics, ...grammarTimeAndPlace];
+export const grammar = [
+  beVerb,
+  ...grammarBasics,
+  ...grammarTimeAndPlace,
+  ...grammarQuestionsAndQuantity,
+  ...grammarPlansAndExperiences,
+];
