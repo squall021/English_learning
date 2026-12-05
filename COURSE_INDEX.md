@@ -2,7 +2,7 @@
 
 ## 已實作課程
 
-網站由 `courses/index.mjs` 載入六堂生活會話及四個發音與拼讀單元。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話課可從任一課開始，發音與拼讀可依下列順序練習。
+網站由 `courses/index.mjs` 載入六堂生活會話、四個發音與拼讀單元及一堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話課可從任一課開始，發音與拼讀可依下列順序練習。
 
 | 課程 ID | 分類 | 標題 | 學習目標 | 來源檔 |
 | --- | --- | --- | --- | --- |
@@ -16,6 +16,9 @@
 | `short-vowels` | 發音與拼讀 02 | 短母音 | 比較五個短母音，分辨中間母音不同的商品標籤。 | [發音教材](courses/phonics.mjs) |
 | `letter-groups` | 發音與拼讀 03 | 常見字母組合 | 從 `sh`、`ch` 與 `th` 的線索辨認接駁車指標。 | [發音教材](courses/phonics.mjs) |
 | `word-stress` | 發音與拼讀 04 | 單字重音 | 聽出雙音節單字的重拍，跟讀買車票的短句。 | [發音教材](courses/phonics.mjs) |
+| `grammar-be-verb` | 基礎文法 01 | 主詞與 be 動詞 | 用 `am`、`is`、`are` 說明身分、狀態或來自哪裡，並問對方是不是新成員。 | [文法教材](courses/grammar.mjs) |
+
+基礎文法課程的文法範圍參照[十二年國教英語文課綱附錄六](https://stv.naer.edu.tw/data/course_outline/pta_18518_3555074_59836.pdf#page=70)，生活任務的難度參照[全民英檢初級的能力描述](https://www.gept.org.tw/Exam_intro/t01_introduction.asp)。
 
 ## 維護方式
 

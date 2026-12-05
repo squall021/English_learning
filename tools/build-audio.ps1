@@ -35,7 +35,7 @@ try {
         [Console]::OutputEncoding = $utf8
         $source = @'
 import { lessons } from './courses/index.mjs';
-console.log(JSON.stringify(lessons.map(({ id, dialogue, drills, practice, final }) => ({
+console.log(JSON.stringify(lessons.filter(({ dialogue }) => dialogue).map(({ id, dialogue, drills, practice, final }) => ({
   id, lines: dialogue.lines,
   clips: [
     ...drills.map(({ en, spoken }, index) => ({ id: `drill-${index + 1}`, text: spoken ?? en })),

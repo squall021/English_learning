@@ -137,6 +137,10 @@ function renderHome() {
           <span class="path-icon" aria-hidden="true"><span class="bubble-icon"></span></span>
           <div><h3>直接練生活會話</h3><p>聽懂生活對話，再用自己的話接下去。</p></div><span class="path-arrow" aria-hidden="true">→</span>
         </a>
+        <a class="path-card path-grammar" href="${pathLink("grammar")}">
+          <span class="path-icon" aria-hidden="true"><span class="grammar-icon"></span></span>
+          <div><h3>基礎文法</h3><p>看懂句型，再用它說出自己的句子。</p></div><span class="path-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </section>
     <section class="home-section" aria-labelledby="lessons-title">
@@ -234,6 +238,37 @@ function renderDrills(lesson) {
   </section>`;
 }
 
+function renderGrammar({ context, examples, rule, patterns, note, comparisons }) {
+  return `<section class="lesson-section" aria-labelledby="grammar-examples-title">
+    <div class="step-heading"><span class="step-number" aria-hidden="true">01</span><h2 id="grammar-examples-title">生活例句</h2></div>
+    <p class="section-intro">${prose(context)}</p>
+    <ol class="grammar-examples transcript-lines" role="list">${examples.map(({ speaker, en, zh }) => `<li>
+      <span class="speaker">${html(speaker)}</span><div><p lang="en">${html(en)}</p><p>${prose(zh)}</p></div>
+    </li>`).join("")}</ol>
+  </section>
+  <section class="lesson-section" aria-labelledby="grammar-rule-title">
+    <div class="step-heading"><span class="step-number" aria-hidden="true">02</span><h2 id="grammar-rule-title">繁中拆解</h2></div>
+    <p class="section-intro">${prose(rule)}</p>
+    <table class="grammar-patterns">
+      <caption>主詞和 ${english("be")} 動詞的搭配</caption>
+      <thead><tr><th scope="col">主詞</th><th scope="col">${english("be")} 動詞</th><th scope="col">例句</th></tr></thead>
+      <tbody>${patterns.map(({ subject, verb, example, zh }) => `<tr>
+        <th scope="row">${prose(subject)}</th><td lang="en" class="grammar-verb">${html(verb)}</td>
+        <td>${english(example)}<small>${prose(zh)}</small></td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <p class="grammar-note">${prose(note)}</p>
+  </section>
+  <section class="lesson-section" aria-labelledby="grammar-comparison-title">
+    <div class="step-heading"><span class="step-number" aria-hidden="true">03</span><h2 id="grammar-comparison-title">易混句比較</h2></div>
+    <ul class="grammar-comparisons" role="list">${comparisons.map(({ title, lines, explanation }) => `<li>
+      <h3>${prose(title)}</h3>
+      <dl>${lines.map(([label, en]) => `<div><dt>${prose(label)}</dt><dd lang="en">${html(en)}</dd></div>`).join("")}</dl>
+      <p>${prose(explanation)}</p>
+    </li>`).join("")}</ul>
+  </section>`;
+}
+
 function renderQuestion(lesson, question) {
   const { id, title, en, prompt, artifact, options, multiline, listen } = question;
   const control = options ? `<fieldset aria-describedby="${id}-prompt"><legend>選擇答案（必填）</legend>
@@ -263,6 +298,8 @@ function renderQuestion(lesson, question) {
 function renderLesson(lesson) {
   const group = paths[lesson.path];
   const next = group.lessons[group.lessons.findIndex(({ id }) => id === lesson.id) + 1];
+  const related = lessons.find(({ id }) => id === lesson.relatedLesson);
+  const grammar = lesson.grammar;
   document.title = `${lesson.title}｜日常英語`;
   main.insertAdjacentHTML("beforeend", `${breadcrumbs([[group.title, pathLink(lesson.path)], [lesson.title]])}
     <div class="lesson-layout">
@@ -274,19 +311,20 @@ function renderLesson(lesson) {
           <div class="lesson-header-bottom"><span class="meta">約 ${lesson.minutes ?? 8} 分鐘</span>
             <span class="status-chip" data-lesson-status="${lesson.id}"></span></div>
         </header>
+        ${grammar ? renderGrammar(grammar) : `
         <section class="lesson-section task-section" aria-labelledby="task-title">
           <div class="step-heading"><span class="step-number" aria-hidden="true">01</span><h2 id="task-title">看任務</h2></div>
           <p class="section-intro">${prose(lesson.task)}</p>
           ${renderArtifact(lesson.artifact)}
         </section>
         ${renderDialogue(lesson)}
-        ${renderDrills(lesson)}
+        ${renderDrills(lesson)}`}
         <section class="lesson-section" aria-labelledby="practice-title">
-          <div class="step-heading"><span class="step-number" aria-hidden="true">05</span><h2 id="practice-title">${lesson.path === "conversation" ? "角色接話" : "辨音練習"}</h2></div>
+          <div class="step-heading"><span class="step-number" aria-hidden="true">${grammar ? "04" : "05"}</span><h2 id="practice-title">${group.practiceTitle}</h2></div>
           ${lesson.practice.map((question) => renderQuestion(lesson, question)).join("")}
         </section>
         <section class="lesson-section final-section" aria-labelledby="final-title">
-          <div class="step-heading"><span class="step-number" aria-hidden="true">06</span><h2 id="final-title">完成任務</h2></div>
+          <div class="step-heading"><span class="step-number" aria-hidden="true">${grammar ? "05" : "06"}</span><h2 id="final-title">${grammar ? "新情境任務" : "完成任務"}</h2></div>
           ${renderQuestion(lesson, lesson.final)}
         </section>
         <div class="lesson-end">
@@ -294,7 +332,8 @@ function renderLesson(lesson) {
           <progress aria-labelledby="lesson-progress-text" max="${questionsFor(lesson).length}" data-lesson-progress="${lesson.id}"></progress>
           <p>本課題目全部通過後，課程會標記為已完成。</p>
           <div class="end-links"><a href="${pathLink(lesson.path)}">回課程列表</a>
-            ${next ? `<a class="button button-primary" href="${courseLink(next.id)}">下一課：${html(next.title)} ${arrow}</a>` : ""}</div>
+            ${next ? `<a class="button button-primary" href="${courseLink(next.id)}">下一課：${html(next.title)} ${arrow}</a>` : ""}
+            ${related ? `<a class="button button-primary" href="${courseLink(related.id)}">續練會話・${html(related.title)} ${arrow}</a>` : ""}</div>
         </div>
       </article>
     </div>`);
@@ -303,7 +342,7 @@ function renderLesson(lesson) {
     const form = document.getElementById(`${question.id}-title`).closest("form");
     bindQuestion(form, lesson, question);
   }
-  bindAudio(lesson);
+  if (lesson.dialogue) bindAudio(lesson);
 }
 
 function bindQuestion(form, lesson, question) {
