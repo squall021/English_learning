@@ -1,0 +1,43 @@
+# 英語學習網站
+
+「日常英語」以繁體中文輔助英語入門學習，適合台灣青少年以上、剛入門或想重新練習生活英語的學習者。首頁可從發音與拼讀開始，也可直接選一堂生活會話。每單元用一項生活任務來練習。
+
+## 本機啟動
+
+在專案根目錄執行以下命令，再用瀏覽器開啟 [本機網站](http://127.0.0.1:8765/)。網站使用原生 HTML、CSS 與 JavaScript，安裝 Python 3 即可啟動本機伺服器。
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+入口為 `index.html`。請透過 HTTP 開啟，讓瀏覽器能載入教材模組。靜態伺服器需將 `.mjs` 提供為 JavaScript。`courses/` 存放教材，`js/` 存放畫面邏輯和判分，`assets/audio/` 存放本機音訊及逐句時間碼。
+
+## 文件導覽
+
+- [專案工作規則](AGENTS.md)說明開發、教材更新及驗證流程。
+- [課程編寫規範](COURSE_GUIDELINES.md)說明課程結構、英語用法與判分原則。
+- [課程索引](COURSE_INDEX.md)記錄已實作教材及其來源。
+
+## 學習方式與紀錄
+
+- 生活會話從看任務開始，依序聽短對話、展開逐句原文與繁中對照、換詞跟讀、角色接話，最後完成任務。發音與拼讀包含四個單元，可聽字詞示範、跟讀和辨音。
+- 按播放後才會出聲。打開逐句原文時，播放器會標示播放中的句子。音訊無法播放時，可展開課堂或聽力題原文，繼續作答。
+- 每課題目全部通過後，課程會標記為已完成。網站用 `localStorage` 的 `english-learning:progress:v1` 鍵保存通過的題目 ID，進度跟著目前瀏覽器及網站來源。作答文字不會儲存或送出。
+- 在不同瀏覽器、連接埠或主機名稱下會各自保存進度。清除網站資料會移除進度。
+
+## 維護教材素材
+
+英語對話與範例使用 Windows 美式英語合成語音預先製成 MP3，以音高區分對話角色。若修改有音訊的英文台詞，可用 Windows PowerShell 7、可使用的 `en-US` 語音、Node.js 及 FFmpeg（含 `ffprobe`）重新產生。同步更新 [課程索引](COURSE_INDEX.md)，並抽聽變更後的音訊與逐句原文。
+
+```powershell
+./tools/build-audio.ps1
+```
+
+首頁情境照 `assets/cafe-hero.webp` 使用內建 ImageGen 製作。課內菜單、告示、站牌和簡訊為原創文字教材。
+
+<details>
+<summary>首頁照片的生成提示詞</summary>
+
+Create a natural editorial photograph for the right panel of a contemporary Traditional Chinese everyday-English self-study website. Landscape 3:2 composition for a wide crop. At a small independent Taiwanese cafe, a dark navy ceramic cappuccino cup with heart latte art and saucer sits on a sunlit cream laminate counter, beside a brown kraft takeaway cup with ivory lid and a cream paper menu card edged in muted coral, tilted on the counter. Show only discreet tiny blurred menu typography with no legible wording needed. Warm late morning window light, clean diagonal shadows, deep ink navy, warm ivory, and touches of muted coral. Cropped medium-close at a gentle overhead angle with believable textures, subtle film grain, art-directed but realistic. The cups and card are grouped around center, comfortably inside safe central 70 percent for mobile cropping, enough contrast across panel. No people, no hands, no logos, no watermark, no overlay text, no graphical website layout.
+
+</details>
