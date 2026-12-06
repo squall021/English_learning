@@ -2,7 +2,7 @@
 
 ## 已實作課程
 
-網站由 `courses/index.mjs` 載入八堂生活會話、五個發音與拼讀單元及二十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
+網站由 `courses/index.mjs` 載入八堂生活會話、五個發音與拼讀單元及三十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
 
 | 課程 ID | 分類 | 標題 | 學習目標 | 來源檔 |
 | --- | --- | --- | --- | --- |
@@ -39,6 +39,16 @@
 | `grammar-enjoy-want-to` | 基礎文法 18 | 動名詞與不定詞 enjoy／want to | 在社團報名時說明喜歡的活動與接下來想做的事。 | [文法教材](courses/grammar-plans-experiences.mjs) |
 | `grammar-past-continuous` | 基礎文法 19 | 過去進行式搭配過去簡單式 | 告訴朋友開始下雨時自己正在做什麼。 | [文法教材](courses/grammar-plans-experiences.mjs) |
 | `grammar-present-perfect-experience` | 基礎文法 20 | 現在完成式入門：談去過的地方 | 先問有沒有去過台南，再追問是什麼時候去的。 | [文法教材](courses/grammar-plans-experiences.mjs) |
+| `grammar-present-perfect-for-since` | 基礎文法 21 | 現在完成式 for／since：說明持續多久 | 延伸第 20 課的現在完成式，用時間長度和開始時間說明入社多久。 | [文法教材](courses/grammar-updates-and-instructions.mjs) |
+| `grammar-present-perfect-already-yet` | 基礎文法 22 | 現在完成式 already／yet：回報完成進度 | 確認購票和訂房進度，再用同一句型向社團夥伴回報已完成和待辦事項。 | [文法教材](courses/grammar-updates-and-instructions.mjs) |
+| `grammar-imperatives` | 基礎文法 23 | 祈使句：用動詞原形寫操作指示 | 看懂自助借書步驟，再用祈使句寫報到機的指示。 | [文法教材](courses/grammar-updates-and-instructions.mjs) |
+| `grammar-must-not-dont-have-to` | 基礎文法 24 | must not／don't have to：禁止和不必 | 延伸第 16 課的 `have to`，轉述工作坊禁止的動作和可以自行決定的事項。 | [文法教材](courses/grammar-updates-and-instructions.mjs) |
+| `grammar-first-conditional` | 基礎文法 25 | 第一類條件句：用 if 和 will 提出備案 | 結合第 2 課的現在簡單式和第 10 課的 `will`，說明火車誤點時的備案。 | [文法教材](courses/grammar-updates-and-instructions.mjs) |
+| `grammar-adverbs-of-frequency` | 基礎文法 26 | 頻率副詞：用 usually／often／never 說習慣 | 延伸第 1、2 課的句型，用頻率副詞介紹週末習慣。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
+| `grammar-used-to` | 基礎文法 27 | used to：說以前的習慣和現在的改變 | 比較過去與現在的通勤方式，再說明自己喝咖啡的習慣如何改變。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
+| `grammar-too-many-too-much-enough` | 基礎文法 28 | too many／too much／enough：說數量是否合適 | 延伸第 12、13 課的可數與不可數名詞，回報野餐用品太多或不夠。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
+| `grammar-relative-clauses` | 基礎文法 29 | 關係子句入門：用 who／which／that 描述人或物 | 在名詞後補上辨認線索，向失物招領服務台描述遺失的水壺。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
+| `grammar-past-passive` | 基礎文法 30 | 過去式被動語態：用 was／were 說明發生了什麼 | 結合第 9 課的 `was／were` 和第 20–22 課練過的過去分詞，回報已完成的事項。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
 
 基礎文法課程的文法範圍參照[十二年國教英語文課綱附錄六](https://stv.naer.edu.tw/data/course_outline/pta_18518_3555074_59836.pdf#page=70)，生活任務的難度參照[全民英檢初級的能力描述](https://www.gept.org.tw/Exam_intro/t01_introduction.asp)。
 
