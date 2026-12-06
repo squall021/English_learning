@@ -1,6 +1,8 @@
 import { cafeOrder } from "./cafe-order.mjs";
 import { otherConversations } from "./conversations.mjs";
 import { listeningAndBooking } from "./conversation-listening-and-booking.mjs";
+import { everydayServices } from "./conversation-everyday-services.mjs";
+import { errandsAndActivities } from "./conversation-errands-and-activities.mjs";
 import { phonics } from "./phonics.mjs";
 import { letterNamesSpelling } from "./letter-names-spelling.mjs";
 import { grammar } from "./grammar.mjs";
@@ -8,9 +10,10 @@ import { grammar } from "./grammar.mjs";
 export const paths = {
   conversation: {
     title: "生活會話",
-    description: "從自我介紹到打電話訂位，每堂課練習完成一件生活小事。",
+    description: "從自我介紹、點餐和搭車，到寄包裹和報名活動，每堂課練習完成一件生活小事。",
     practiceTitle: "角色接話",
-    lessons: [...otherConversations, cafeOrder, ...listeningAndBooking].sort((first, second) => first.number - second.number),
+    lessons: [...otherConversations, cafeOrder, ...listeningAndBooking, ...everydayServices, ...errandsAndActivities]
+      .sort((first, second) => first.number - second.number),
   },
   phonics: {
     title: "發音與拼讀",

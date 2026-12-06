@@ -2,7 +2,7 @@
 
 ## 已實作課程
 
-網站由 `courses/index.mjs` 載入八堂生活會話、五個發音與拼讀單元及三十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
+網站由 `courses/index.mjs` 載入十六堂生活會話、五個發音與拼讀單元及三十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
 
 | 課程 ID | 分類 | 標題 | 學習目標 | 來源檔 |
 | --- | --- | --- | --- | --- |
@@ -14,6 +14,14 @@
 | `invitations-reschedule` | 生活會話 06 | 邀約與改時間 | 練習接受與婉拒，回覆一則提出新時間的簡訊。 | [會話教材](courses/conversations.mjs) |
 | `ask-to-repeat` | 生活會話 07 | 聽不清楚時請對方重說 | 在車站服務台請對方重說或放慢速度，並確認領取時間。 | [會話教材](courses/conversation-listening-and-booking.mjs) |
 | `phone-reservation` | 生活會話 08 | 打電話訂位 | 報出人數、星期、時間與姓氏，並核對訂位資訊。 | [會話教材](courses/conversation-listening-and-booking.mjs) |
+| `restaurant-meal` | 生活會話 09 | 在餐廳用餐與結帳 | 看菜單點主餐、選配菜，並請店員結帳或分開付款。 | [會話教材](courses/conversation-everyday-services.mjs) |
+| `hotel-check-in` | 生活會話 10 | 飯店入住與確認退房時間 | 報出訂房姓氏與住宿晚數，再確認退房時間。 | [會話教材](courses/conversation-everyday-services.mjs) |
+| `shopping-returns` | 生活會話 11 | 購物退換貨 | 說明衣物尺寸不合，提出換貨或退款的請求。 | [會話教材](courses/conversation-everyday-services.mjs) |
+| `transit-delay` | 生活會話 12 | 交通延誤與改搭 | 聽辨延誤時間、詢問替代班次與從哪裡上車。 | [會話教材](courses/conversation-everyday-services.mjs) |
+| `supermarket-shopping` | 生活會話 13 | 在超市找商品與詢問包裝 | 問商品在哪一條走道，並詢問有沒有較小的包裝。 | [會話教材](courses/conversation-errands-and-activities.mjs) |
+| `post-office-package` | 生活會話 14 | 在郵局寄包裹 | 說明包裹目的地，詢問運費與寄送時間，選擇有追蹤的寄法。 | [會話教材](courses/conversation-errands-and-activities.mjs) |
+| `lost-and-found` | 生活會話 15 | 遺失物品與失物招領 | 通報遺留位置並描述物品特徵，聽懂要去哪裡領回。 | [會話教材](courses/conversation-errands-and-activities.mjs) |
+| `activity-registration` | 生活會話 16 | 活動報名與確認費用 | 詢問剩餘名額、費用和自備用品，並說出要報名的活動。 | [會話教材](courses/conversation-errands-and-activities.mjs) |
 | `letter-sounds` | 發音與拼讀 01 | 字母音 | 聽出單字開頭的 `/m/`、`/s/`、`/b/`，找出用品標籤。 | [發音教材](courses/phonics.mjs) |
 | `short-vowels` | 發音與拼讀 02 | 短母音 | 比較五個短母音，分辨中間母音不同的商品標籤。 | [發音教材](courses/phonics.mjs) |
 | `letter-groups` | 發音與拼讀 03 | 常見字母組合 | 從 `sh`、`ch` 與 `th` 的線索辨認接駁車指標。 | [發音教材](courses/phonics.mjs) |
