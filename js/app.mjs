@@ -1,5 +1,6 @@
 import { lessons, paths } from "../courses/index.mjs";
 import { answerIsCorrect } from "./answers.mjs";
+import { learningRoutes } from "./learning-guide.mjs";
 import { dialogueCues } from "../assets/audio/cues.mjs";
 
 const main = document.querySelector("main");
@@ -7,6 +8,8 @@ const announcement = document.querySelector("#announcement");
 const storageKey = "english-learning:progress:v1";
 const courseLink = (id) => `?course=${encodeURIComponent(id)}`;
 const pathLink = (path) => `?path=${encodeURIComponent(path)}`;
+const guideLink = (path) => `?guide=${encodeURIComponent(path)}`;
+const findCourse = (id) => lessons.find((lesson) => lesson.id === id);
 const audioSource = (lesson, track) => `assets/audio/${lesson.id}/${track}.mp3`;
 const pad = (number) => String(number).padStart(2, "0");
 const arrow = '<span aria-hidden="true">→</span>';
@@ -115,6 +118,34 @@ function lessonCards(items) {
     </li>`).join("")}</ol>`;
 }
 
+function guideCourseTitle(lesson) {
+  return prose(lesson.title.replace(/\b(?:be|do|does)\b/gu, "`$&`"));
+}
+
+function renderGuideChoices() {
+  const icons = {
+    phonics: "Aa",
+    grammar: '<span class="grammar-icon"></span>',
+    conversation: '<span class="bubble-icon"></span>',
+  };
+  return `<section class="home-section guide-choices" id="choose-first-lesson" tabindex="-1" aria-labelledby="paths-title">
+    <h2 id="paths-title">第一次來？找到適合你的第一課</h2>
+    <p class="guide-prompt">選一句最接近現在的你</p>
+    <ul class="guide-choice-grid" role="list">
+      ${Object.entries(learningRoutes).map(([key, { choice, steps, hint }]) => `<li>
+        <a class="guide-choice path-${key}" href="${guideLink(key)}">
+          <span class="guide-choice-category"><span class="path-icon" aria-hidden="true">${icons[key]}</span>${paths[key].title}</span>
+          <h3>${prose(choice)}</h3>
+          <p class="guide-recommendation"><span>推薦第一課</span><strong>${guideCourseTitle(findCourse(steps[0][0]))}</strong></p>
+          ${hint ? `<p class="guide-choice-hint">${html(hint)}</p>` : ""}
+          <span class="guide-choice-action">查看學習路線 ${arrow}</span>
+        </a>
+      </li>`).join("")}
+    </ul>
+    <a class="guide-inline-link" href="${pathLink("conversation")}">我想直接找生活情境 ${arrow}</a>
+  </section>`;
+}
+
 function renderHome() {
   main.insertAdjacentHTML("beforeend", `
     <section class="hero" aria-labelledby="hero-title">
@@ -122,27 +153,14 @@ function renderHome() {
         <p class="hero-kicker">給入門與重新起步的你</p>
         <h1 id="hero-title">把英語，<br>用在日常<span>。</span></h1>
         <p>從一杯咖啡、一段問路開始。<br class="desktop-break">每堂課練一個情境，完成一件生活小事。</p>
-        <a class="button button-accent" href="${courseLink("cafe-order")}">試學咖啡店點餐 ${arrow}</a>
+        <div class="hero-actions">
+          <a class="button button-accent" href="#choose-first-lesson">找到我的第一課 <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="${courseLink("cafe-order")}">試學咖啡店點餐 ${arrow}</a>
+        </div>
       </div>
       <img class="hero-image" src="assets/cafe-hero.webp" alt="" width="1160" height="773" fetchpriority="high">
     </section>
-    <section class="home-section" aria-labelledby="paths-title">
-      <h2 id="paths-title">選擇你的起點</h2>
-      <div class="path-grid">
-        <a class="path-card path-phonics" href="${pathLink("phonics")}">
-          <span class="path-icon" aria-hidden="true">Aa</span>
-          <div><h3>從發音與拼讀開始</h3><p>練字母音、短母音、字母組合與單字重音。</p></div><span class="path-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="path-card path-conversation" href="${pathLink("conversation")}">
-          <span class="path-icon" aria-hidden="true"><span class="bubble-icon"></span></span>
-          <div><h3>直接練生活會話</h3><p>聽懂生活對話，再用自己的話接下去。</p></div><span class="path-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="path-card path-grammar" href="${pathLink("grammar")}">
-          <span class="path-icon" aria-hidden="true"><span class="grammar-icon"></span></span>
-          <div><h3>基礎文法</h3><p>看懂句型，再用它說出自己的句子。</p></div><span class="path-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </section>
+    ${renderGuideChoices()}
     <section class="home-section" aria-labelledby="lessons-title">
       <div class="section-heading"><h2 id="lessons-title">生活會話課程</h2>
         <span class="meta">${paths.conversation.lessons.length} 堂課</span></div>
@@ -155,6 +173,62 @@ function breadcrumbs(items) {
     <li><a href="./">首頁</a></li>
     ${items.map(([label, href]) => `<li>${href ? `<a href="${href}">${html(label)}</a>` : `<span aria-current="page">${html(label)}</span>`}</li>`).join("")}
   </ol></nav>`;
+}
+
+function renderGuide(key) {
+  const route = learningRoutes[key];
+  const preparation = findCourse(route.preparation);
+  document.title = "找到適合你的第一課｜日常英語";
+  document.querySelector('[data-nav="guide"]').setAttribute("aria-current", "page");
+  main.insertAdjacentHTML("beforeend", `${breadcrumbs([["使用指南"]])}
+    <header class="guide-header">
+      <h1>找到適合你的第一課</h1>
+      <p>選一條最接近你的路線。你可以隨時換路線，也可以自行選課。</p>
+    </header>
+    <nav class="guide-route-nav" aria-label="切換學習路線">
+      ${Object.keys(learningRoutes).map((path) => `<a class="button" href="${guideLink(path)}"${path === key ? ' aria-current="page"' : ""}>${paths[path].title}</a>`).join("")}
+    </nav>
+    <section class="guide-audience" aria-labelledby="guide-audience-title">
+      <h2 id="guide-audience-title">適合誰</h2>
+      <p>${prose(route.audience)}</p>
+      ${preparation ? `<p class="guide-preparation">${html(route.hint)} 可以先試聽<a href="${courseLink(preparation.id)}">${guideCourseTitle(preparation)}</a>的字母示範，再從字母音開始。</p>` : ""}
+    </section>
+    <div class="guide-columns">
+      <section aria-labelledby="guide-order-title">
+        <h2 id="guide-order-title">學習順序</h2>
+        <ol class="guide-steps" role="list">
+          ${route.steps.map(([id, task], index) => {
+            const lesson = findCourse(id);
+            const first = index === 0;
+            const title = guideCourseTitle(lesson);
+            return `<li${first ? ' class="guide-first-step"' : ""}>
+              <span class="step-number" aria-hidden="true">${index + 1}</span>
+              <div>
+                <h3${first ? ' id="guide-first-course"' : ""}>${first ? title : `<a href="${courseLink(id)}">${title} ${arrow}</a>`}</h3>
+                <p>${prose(task)}</p>
+                ${first ? `<a class="button button-primary" href="${courseLink(id)}" aria-describedby="guide-first-course">開始第一課 ${arrow}</a>` : ""}
+              </div>
+            </li>`;
+          }).join("")}
+        </ol>
+        <a class="guide-inline-link" href="${pathLink(key)}">${html(route.catalogLabel)} ${arrow}</a>
+      </section>
+      <section class="guide-practice" aria-labelledby="guide-practice-title">
+        <h2 id="guide-practice-title">今天先練 10 分鐘</h2>
+        <ol role="list">
+          ${route.practice.map(([time, task]) => `<li><strong>${html(time)}</strong><p>${prose(task)}</p></li>`).join("")}
+        </ol>
+      </section>
+    </div>
+    <section class="guide-instructions" aria-labelledby="guide-instructions-title">
+      <h2 id="guide-instructions-title">怎麼操作</h2>
+      <dl>
+        <div><dt>播放示範</dt><dd>有音訊的課程可用播放器播放。跟讀時，也可以用「播放例句」單獨聽一句。</dd></div>
+        <div><dt>查看逐句原文</dt><dd>點「展開原文與繁中對照」，即可逐句查看英文和翻譯。</dd></div>
+        <div><dt>確認完成狀態</dt><dd>本課題目全部通過後，課程頁和課程列表會顯示「已完成」。</dd></div>
+        <div><dt>接續上次進度</dt><dd>學習紀錄保存在目前的瀏覽器。下次用同一個瀏覽器回到網站，就能接著學。</dd></div>
+      </dl>
+    </section>`);
 }
 
 function renderPath(key) {
@@ -298,7 +372,7 @@ function renderQuestion(lesson, question) {
 function renderLesson(lesson) {
   const group = paths[lesson.path];
   const next = group.lessons[group.lessons.findIndex(({ id }) => id === lesson.id) + 1];
-  const related = lessons.find(({ id }) => id === lesson.relatedLesson);
+  const related = findCourse(lesson.relatedLesson);
   const grammar = lesson.grammar;
   document.title = `${lesson.title}｜日常英語`;
   main.insertAdjacentHTML("beforeend", `${breadcrumbs([[group.title, pathLink(lesson.path)], [lesson.title]])}
@@ -455,9 +529,11 @@ function bindAudio(lesson) {
 }
 
 const params = new URLSearchParams(location.search);
-const course = lessons.find(({ id }) => id === params.get("course"));
+const course = findCourse(params.get("course"));
 const path = params.get("path");
+const guide = params.get("guide");
 if (course) renderLesson(course);
 else if (Object.hasOwn(paths, path)) renderPath(path);
+else if (params.has("guide")) renderGuide(Object.hasOwn(learningRoutes, guide) ? guide : "phonics");
 else renderHome();
 syncProgress();
