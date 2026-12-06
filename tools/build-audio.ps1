@@ -17,6 +17,8 @@ function Invoke-FFmpeg {
 
 function Write-SpeechWave($text, $path, $pitch) {
     $safeText = [System.Security.SecurityElement]::Escape($text)
+    # spoken 欄位以 {ABC} 指定逐字念字母名稱，避免把姓名拼法讀成一個單字。
+    $safeText = $safeText -creplace '\{([A-Z]+)\}', '<say-as interpret-as="characters">$1</say-as>'
     $ssml = "<speak version='1.0' xml:lang='en-US' xmlns='http://www.w3.org/2001/10/synthesis'><voice name='$($speaker.Voice.Name)'><prosody pitch='$pitch' rate='-10%'>$safeText</prosody></voice></speak>"
     $speaker.SetOutputToWaveFile($path, $format)
     try { $speaker.SpeakSsml($ssml) } finally { $speaker.SetOutputToNull() }

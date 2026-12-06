@@ -2,7 +2,7 @@
 
 ## 已實作課程
 
-網站由 `courses/index.mjs` 載入六堂生活會話、四個發音與拼讀單元及二十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
+網站由 `courses/index.mjs` 載入八堂生活會話、五個發音與拼讀單元及二十堂基礎文法課。菜單、告示、站牌、標籤與簡訊均為原創教材。生活會話可從任一課開始，發音與拼讀及基礎文法可依下列順序練習。
 
 | 課程 ID | 分類 | 標題 | 學習目標 | 來源檔 |
 | --- | --- | --- | --- | --- |
@@ -12,10 +12,13 @@
 | `shopping-sizes` | 生活會話 04 | 購物、價格與尺寸 | 問衣服的價格、尺寸及能不能試穿。 | [會話教材](courses/conversations.mjs) |
 | `directions-transit` | 生活會話 05 | 問路與搭車 | 聽懂出口與方向，並從站牌選出正確公車路線。 | [會話教材](courses/conversations.mjs) |
 | `invitations-reschedule` | 生活會話 06 | 邀約與改時間 | 練習接受與婉拒，回覆一則提出新時間的簡訊。 | [會話教材](courses/conversations.mjs) |
+| `ask-to-repeat` | 生活會話 07 | 聽不清楚時請對方重說 | 在車站服務台請對方重說或放慢速度，並確認領取時間。 | [會話教材](courses/conversation-listening-and-booking.mjs) |
+| `phone-reservation` | 生活會話 08 | 打電話訂位 | 報出人數、星期、時間與姓氏，並核對訂位資訊。 | [會話教材](courses/conversation-listening-and-booking.mjs) |
 | `letter-sounds` | 發音與拼讀 01 | 字母音 | 聽出單字開頭的 `/m/`、`/s/`、`/b/`，找出用品標籤。 | [發音教材](courses/phonics.mjs) |
 | `short-vowels` | 發音與拼讀 02 | 短母音 | 比較五個短母音，分辨中間母音不同的商品標籤。 | [發音教材](courses/phonics.mjs) |
 | `letter-groups` | 發音與拼讀 03 | 常見字母組合 | 從 `sh`、`ch` 與 `th` 的線索辨認接駁車指標。 | [發音教材](courses/phonics.mjs) |
 | `word-stress` | 發音與拼讀 04 | 單字重音 | 聽出雙音節單字的重拍，跟讀買車票的短句。 | [發音教材](courses/phonics.mjs) |
+| `letter-names-spelling` | 發音與拼讀 05 | 字母名稱與拼姓名 | 認大小寫、聽辨字母名稱並在報到時逐字拼出姓氏。完成後可接著練打電話訂位。 | [發音教材](courses/letter-names-spelling.mjs) |
 | `grammar-be-verb` | 基礎文法 01 | 主詞與 be 動詞 | 用 `am`、`is`、`are` 說明身分、狀態或來自哪裡，並問對方是不是新成員。 | [文法教材](courses/grammar.mjs) |
 | `grammar-present-simple` | 基礎文法 02 | 現在簡單式 | 說明自己和家人的通勤習慣，練習第三人稱單數的動詞變化。 | [文法教材](courses/grammar-basics.mjs) |
 | `grammar-do-does` | 基礎文法 03 | 用 do／does 問問題和回答 | 問店家週日是否營業，並練習肯定和否定短答。 | [文法教材](courses/grammar-basics.mjs) |

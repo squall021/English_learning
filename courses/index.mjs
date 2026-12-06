@@ -1,20 +1,22 @@
 import { cafeOrder } from "./cafe-order.mjs";
 import { otherConversations } from "./conversations.mjs";
+import { listeningAndBooking } from "./conversation-listening-and-booking.mjs";
 import { phonics } from "./phonics.mjs";
+import { letterNamesSpelling } from "./letter-names-spelling.mjs";
 import { grammar } from "./grammar.mjs";
 
 export const paths = {
   conversation: {
     title: "生活會話",
-    description: "從自我介紹到改時間，每堂課練習完成一件生活小事。",
+    description: "從自我介紹到打電話訂位，每堂課練習完成一件生活小事。",
     practiceTitle: "角色接話",
-    lessons: [...otherConversations, cafeOrder].sort((first, second) => first.number - second.number),
+    lessons: [...otherConversations, cafeOrder, ...listeningAndBooking].sort((first, second) => first.number - second.number),
   },
   phonics: {
     title: "發音與拼讀",
-    description: "練習把字母和聲音連起來，再聽出單字哪一拍最重。",
+    description: "練習字母音、字母名稱和單字重音，再用英語拼姓名。",
     practiceTitle: "辨音練習",
-    lessons: phonics,
+    lessons: [...phonics, letterNamesSpelling],
   },
   grammar: {
     title: "基礎文法",
