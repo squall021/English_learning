@@ -1,4 +1,5 @@
-import { lessons, paths } from "../courses/index.mjs";
+import { conversationTopics, lessons, paths } from "../courses/index.mjs";
+import { readings } from "../courses/reading.mjs";
 import { answerIsCorrect } from "./answers.mjs";
 import { learningRoutes } from "./learning-guide.mjs";
 import { dialogueCues } from "../assets/audio/cues.mjs";
@@ -6,9 +7,12 @@ import { dialogueCues } from "../assets/audio/cues.mjs";
 const main = document.querySelector("main");
 const announcement = document.querySelector("#announcement");
 const storageKey = "english-learning:progress:v1";
+const recentCourseKey = "english-learning:recent-course:v1";
 const courseLink = (id) => `?course=${encodeURIComponent(id)}`;
 const pathLink = (path) => `?path=${encodeURIComponent(path)}`;
 const guideLink = (path) => `?guide=${encodeURIComponent(path)}`;
+const readingLink = (id) => id ? `?reading=${encodeURIComponent(id)}` : "?reading";
+const practiceLink = "?practice";
 const findCourse = (id) => lessons.find((lesson) => lesson.id === id);
 const audioSource = (lesson, track) => `assets/audio/${lesson.id}/${track}.mp3`;
 const pad = (number) => String(number).padStart(2, "0");
@@ -66,6 +70,34 @@ function syncProgress() {
       element.classList.toggle("is-complete", isComplete(lesson));
     }
   }
+  syncHomeResume();
+}
+
+function rememberCourse(lesson) {
+  try {
+    localStorage.setItem(recentCourseKey, lesson.id);
+  } catch {
+    // 無法儲存時，仍可從首頁選課。
+  }
+}
+
+function syncHomeResume() {
+  const link = document.querySelector("#home-primary");
+  if (!link) return;
+  let recentCourse;
+  try {
+    recentCourse = findCourse(localStorage.getItem(recentCourseKey));
+  } catch {
+    // 無法讀取時，使用當頁已有的進度。
+  }
+  const resume = recentCourse ?? lessons.find((lesson) => passedCount(lesson) && !isComplete(lesson));
+  const label = recentCourse ? "繼續上次的課" : resume ? "接著練未完成的課" : "找到我的第一課";
+  link.href = resume ? courseLink(resume.id) : "#choose-first-lesson";
+  link.firstElementChild.textContent = label;
+  link.lastElementChild.textContent = resume ? "→" : "↓";
+  const note = document.querySelector("#home-resume");
+  note.textContent = resume?.title ?? "";
+  note.hidden = !resume;
 }
 
 function recordPass(lesson, question) {
@@ -93,20 +125,25 @@ function recordPass(lesson, question) {
 function refreshProgress() {
   try {
     progress = readProgress();
-    syncProgress();
   } catch {
     // 保留當頁仍可使用的進度。
   }
+  syncProgress();
 }
 
 window.addEventListener("storage", (event) => {
   if (event.key === storageKey || event.key === null) refreshProgress();
+  else if (event.key === recentCourseKey) syncHomeResume();
 });
-window.addEventListener("pageshow", (event) => { if (event.persisted) refreshProgress(); });
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  if (course) rememberCourse(course);
+  refreshProgress();
+});
 
 function lessonCards(items) {
   return `<ol class="lesson-grid" role="list">${items.map((lesson) => `
-    <li>
+    <li data-catalog-lesson="${lesson.id}">
       <a class="lesson-card" href="${courseLink(lesson.id)}">
         <div class="card-top"><span class="card-number" aria-hidden="true">${pad(lesson.number)}</span>
           <span class="card-scene">${html(lesson.scene)}</span></div>
@@ -142,7 +179,10 @@ function renderGuideChoices() {
         </a>
       </li>`).join("")}
     </ul>
-    <a class="guide-inline-link" href="${pathLink("conversation")}">我想直接找生活情境 ${arrow}</a>
+    <div class="home-route-links">
+      <a class="guide-inline-link" href="${pathLink("conversation")}">我想直接找生活情境 ${arrow}</a>
+      <a class="guide-inline-link" href="${courseLink("cafe-order")}">試學咖啡店點餐 ${arrow}</a>
+    </div>
   </section>`;
 }
 
@@ -152,11 +192,12 @@ function renderHome() {
       <div class="hero-copy">
         <p class="hero-kicker">給入門與重新起步的你</p>
         <h1 id="hero-title">把英語，<br>用在日常<span>。</span></h1>
-        <p>從一杯咖啡、一段問路開始。<br class="desktop-break">每堂課練一個情境，完成一件生活小事。</p>
+        <p>從一杯咖啡、一段問路開始。每堂課練一個生活情境。</p>
         <div class="hero-actions">
-          <a class="button button-accent" href="#choose-first-lesson">找到我的第一課 <span aria-hidden="true">↓</span></a>
-          <a class="button button-outline" href="${courseLink("cafe-order")}">試學咖啡店點餐 ${arrow}</a>
+          <a class="button button-accent" id="home-primary" href="#choose-first-lesson" aria-describedby="home-resume"><span>找到我的第一課</span><span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="${practiceLink}">今天練 3 題 ${arrow}</a>
         </div>
+        <p class="home-resume" id="home-resume" hidden></p>
       </div>
       <img class="hero-image" src="assets/cafe-hero.webp" alt="" width="1160" height="773" fetchpriority="high">
     </section>
@@ -224,25 +265,74 @@ function renderGuide(key) {
       <h2 id="guide-instructions-title">怎麼操作</h2>
       <dl>
         <div><dt>播放示範</dt><dd>有音訊的課程可用播放器播放。跟讀時，也可以用「播放例句」單獨聽一句。</dd></div>
-        <div><dt>查看逐句原文</dt><dd>點「展開原文與繁中對照」，即可逐句查看英文和翻譯。</dd></div>
+        <div><dt>查看逐句原文</dt><dd>點「展開原文與繁中對照」後，可以重播任一句，或先隱藏中文練習。</dd></div>
         <div><dt>確認完成狀態</dt><dd>本課題目全部通過後，課程頁和課程列表會顯示「已完成」。</dd></div>
-        <div><dt>接續上次進度</dt><dd>學習紀錄保存在目前的瀏覽器。下次用同一個瀏覽器回到網站，就能接著學。</dd></div>
+        <div><dt>接續上次進度</dt><dd>下次用同一個瀏覽器回到首頁，點「繼續上次的課」即可回到課程。</dd></div>
       </dl>
     </section>`);
 }
 
 function renderPath(key) {
   const path = paths[key];
+  const topics = key === "conversation" ? Object.keys(conversationTopics) : [];
   document.title = `${path.title}｜日常英語`;
   document.querySelector(`[data-nav="${key}"]`).setAttribute("aria-current", "page");
   main.insertAdjacentHTML("beforeend", `${breadcrumbs([[path.title]])}
-    <header class="catalog-header ${key}">
+    <header class="catalog-header path-${key}">
       <h1>${html(path.title)}</h1><p>${html(path.description)}</p>
     </header>
     <section class="catalog-list" aria-labelledby="catalog-title">
-      <div class="section-heading"><h2 id="catalog-title">課程列表</h2><span class="meta">${path.lessons.length} 堂課</span></div>
+      <div class="section-heading"><h2 id="catalog-title">課程列表</h2><span class="meta" id="catalog-count" role="status">${path.lessons.length} 堂課</span></div>
+      ${key === "phonics" ? "" : `<search class="catalog-controls" aria-label="查找${path.title}課程">
+        <div><label for="catalog-query">搜尋${key === "grammar" ? "文法" : "會話"}課程</label>
+          <input id="catalog-query" type="search" maxlength="80" placeholder="${key === "grammar" ? "例如：for since、持續多久" : "例如：外帶、訂位"}" spellcheck="false">
+        </div>
+        ${topics.length ? `<div><label for="catalog-topic">生活情境</label>
+          <select id="catalog-topic"><option value="">全部情境</option>${topics.map((topic) => `<option>${html(topic)}</option>`).join("")}</select></div>` : ""}
+      </search>
+      <p id="catalog-empty" class="catalog-empty" hidden>找不到符合的課程。可以換個關鍵字${topics.length ? "，或改選全部情境" : ""}。</p>`}
       ${lessonCards(path.lessons)}
     </section>`);
+  if (key !== "phonics") bindCatalog(path.lessons);
+}
+
+function searchWords(text) {
+  return text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+}
+
+function bindCatalog(items) {
+  const query = main.querySelector("#catalog-query");
+  const topic = main.querySelector("#catalog-topic");
+  const countLabel = main.querySelector("#catalog-count");
+  const empty = main.querySelector("#catalog-empty");
+  const cards = items.map((lesson) => {
+    const text = [lesson.title, lesson.scene, lesson.goal, lesson.task, lesson.id,
+      ...(lesson.grammar?.patterns.map(({ form }) => form) ?? [])].join(" ");
+    const words = searchWords(text);
+    return { id: lesson.id, words: new Set(words), text: words.join(" "),
+      element: main.querySelector(`[data-catalog-lesson="${lesson.id}"]`) };
+  });
+
+  function filter() {
+    const terms = searchWords(query.value);
+    const members = topic?.value ? conversationTopics[topic.value] : null;
+    let count = 0;
+    for (const card of cards) {
+      const visible = (!members || members.includes(card.id)) && terms.every((term) =>
+        /\p{Script=Han}/u.test(term) ? card.text.includes(term) : card.words.has(term));
+      card.element.hidden = !visible;
+      if (visible) count++;
+    }
+    const label = `${count} 堂課`;
+    if (countLabel.textContent !== label) countLabel.textContent = label;
+    empty.hidden = count !== 0;
+  }
+
+  query.addEventListener("input", (event) => { if (!event.isComposing) filter(); });
+  query.addEventListener("compositionend", filter);
+  topic?.addEventListener("change", filter);
+  window.addEventListener("pageshow", filter);
+  filter();
 }
 
 function renderDirectory(lesson) {
@@ -275,8 +365,8 @@ function renderArtifact(artifact) {
   </figure>`;
 }
 
-function clipButton(track, label, descriptionId) {
-  return `<button class="clip-button" type="button" data-clip="${track}" data-play-label="${html(label)}"
+function clipButton(source, label, descriptionId) {
+  return `<button class="clip-button" type="button" data-clip="${html(source)}" data-play-label="${html(label)}"
     aria-describedby="${descriptionId}"><span class="play-icon" aria-hidden="true"></span><span data-clip-label>${html(label)}</span></button>`;
 }
 
@@ -284,19 +374,28 @@ function renderDialogue(lesson) {
   const { dialogue } = lesson;
   const isConversation = lesson.path === "conversation";
   const audioLabel = isConversation ? "情境對話音訊" : "發音示範音訊";
+  const cues = dialogueCues[lesson.id] ?? [];
+  const source = audioSource(lesson, "dialogue");
   return `<section class="lesson-section" aria-labelledby="dialogue-title">
     <div class="step-heading"><span class="step-number" aria-hidden="true">02</span><h2 id="dialogue-title">${isConversation ? "聽短對話" : "聽示範"}</h2></div>
     <figure class="player">
       <figcaption><strong id="audio-title">${audioLabel}</strong><span>${prose(dialogue.tip)}</span></figcaption>
-      <audio controls preload="metadata" src="${audioSource(lesson, "dialogue")}" aria-labelledby="audio-title" aria-details="transcript"></audio>
+      <audio controls preload="metadata" src="${source}" aria-labelledby="audio-title" aria-details="transcript"></audio>
       <p class="audio-message" data-audio-message hidden></p>
     </figure>
     <details class="transcript" id="transcript">
       <summary><span class="step-number" aria-hidden="true">03</span>展開原文與繁中對照</summary>
-      <ol class="transcript-lines" role="list">${dialogue.lines.map(([speaker, en, zh]) => `<li>
-        <span class="speaker"${dialogue.speakersLang ? ' lang="en"' : ""}>${html(dialogue.speakers[speaker])}</span>
-        <div><p lang="en">${html(en)}</p><p>${prose(zh)}</p></div>
-      </li>`).join("")}</ol>
+      <div class="transcript-controls"><label><input type="checkbox" id="hide-translation" aria-controls="transcript-lines"> 隱藏中文翻譯</label></div>
+      <ol class="transcript-lines" id="transcript-lines" role="list">${dialogue.lines.map(([speaker, en, zh], index) => {
+        const cue = cues[index];
+        const lineId = `transcript-line-${index + 1}`;
+        return `<li class="dialogue-line" data-transcript-line="${index}" data-audio-container>
+          <span class="speaker"${dialogue.speakersLang ? ' lang="en"' : ""}>${html(dialogue.speakers[speaker])}</span>
+          <div><p lang="en" id="${lineId}">${html(en)}</p><p data-translation>${prose(zh)}</p></div>
+          ${cue ? `${clipButton(`${source}#t=${cue.join(",")}`, `播放第 ${index + 1} 句`, lineId)}
+            <p class="audio-message" data-audio-message hidden></p>` : ""}
+        </li>`;
+      }).join("")}</ol>
     </details>
   </section>`;
 }
@@ -307,7 +406,7 @@ function renderDrills(lesson) {
     <p class="section-intro">${prose(lesson.drillPrompt)}</p>
     <ol class="drill-list" role="list">${lesson.drills.map(({ en, zh, note }, index) => `<li class="practice-row" data-audio-container>
       <div><p lang="en" id="drill-${index + 1}">${html(en)}</p><p>${prose(zh)}</p>${note ? `<small>${prose(note)}</small>` : ""}</div>
-      ${clipButton(`drill-${index + 1}`, "播放例句", `drill-${index + 1}`)}<p class="audio-message" data-audio-message hidden></p>
+      ${clipButton(audioSource(lesson, `drill-${index + 1}`), "播放例句", `drill-${index + 1}`)}<p class="audio-message" data-audio-message hidden></p>
     </li>`).join("")}</ol>
   </section>`;
 }
@@ -343,7 +442,7 @@ function renderGrammar({ context, examples, rule, caption, headings = ["用法",
   </section>`;
 }
 
-function renderQuestion(lesson, question) {
+function renderQuestion(question, { lesson, action = courseLink(lesson.id), tracked = true }) {
   const { id, title, en, prompt, artifact, options, multiline, listen } = question;
   const control = options ? `<fieldset aria-describedby="${id}-prompt"><legend>選擇答案（必填）</legend>
     ${options.map(([key, optionEn, zh]) => `<label class="option" for="${id}-${key}">
@@ -352,13 +451,13 @@ function renderQuestion(lesson, question) {
     </label>`).join("")}</fieldset>` : `<label class="answer-label" for="${id}-answer">用英文作答（必填）</label>
     ${multiline ? `<textarea rows="3"` : `<input type="text"`} id="${id}-answer" name="answer" lang="en"
       maxlength="${multiline ? 500 : 220}" aria-describedby="${id}-prompt" aria-invalid="false" required${multiline ? `></textarea>` : ` enterkeyhint="done">`}`;
-  return `<form class="question" aria-labelledby="${id}-title" action="${courseLink(lesson.id)}" method="post" novalidate>
+  return `<form class="question" aria-labelledby="${id}-title" action="${action}" method="post" novalidate>
     <div class="question-heading"><h3 id="${id}-title">${html(title)}</h3>
-      <span class="status-chip is-complete" data-question-status="${id}" data-question-lesson="${lesson.id}" hidden>已通過</span></div>
+      ${tracked ? `<span class="status-chip is-complete" data-question-status="${id}" data-question-lesson="${lesson.id}" hidden>已通過</span>` : ""}</div>
     ${renderArtifact(artifact)}
     ${en || listen ? `<div class="role-cue" data-audio-container>
       ${en ? `<p lang="en" id="${id}-cue">${html(en)}</p>` : `<p id="${id}-cue">${html(listen.label)}</p>`}
-      ${clipButton(id, en ? "播放對方的話" : "播放題目音訊", `${id}-cue`)}
+      ${clipButton(audioSource(lesson, id), en ? "播放對方的話" : "播放題目音訊", `${id}-cue`)}
       <p class="audio-message" data-audio-message hidden></p>
     </div>` : ""}
     <p class="question-prompt" id="${id}-prompt">${prose(prompt)}</p>
@@ -379,7 +478,7 @@ function renderLesson(lesson) {
     <div class="lesson-layout">
       ${renderDirectory(lesson)}
       <article class="lesson-content">
-        <header class="lesson-header">
+        <header class="lesson-header path-${lesson.path}">
           <p class="lesson-kicker">${group.title}・第 ${pad(lesson.number)} 課</p>
           <h1>${html(lesson.title)}</h1><p class="lesson-goal">${prose(lesson.goal)}</p>
           <div class="lesson-header-bottom"><span class="meta">約 ${lesson.minutes ?? 8} 分鐘</span>
@@ -395,11 +494,11 @@ function renderLesson(lesson) {
         ${renderDrills(lesson)}`}
         <section class="lesson-section" aria-labelledby="practice-title">
           <div class="step-heading"><span class="step-number" aria-hidden="true">${grammar ? "04" : "05"}</span><h2 id="practice-title">${group.practiceTitle}</h2></div>
-          ${lesson.practice.map((question) => renderQuestion(lesson, question)).join("")}
+          ${lesson.practice.map((question) => renderQuestion(question, { lesson })).join("")}
         </section>
         <section class="lesson-section final-section" aria-labelledby="final-title">
           <div class="step-heading"><span class="step-number" aria-hidden="true">${grammar ? "05" : "06"}</span><h2 id="final-title">${grammar ? "新情境任務" : "完成任務"}</h2></div>
-          ${renderQuestion(lesson, lesson.final)}
+          ${renderQuestion(lesson.final, { lesson })}
         </section>
         <div class="lesson-end">
           <p id="lesson-progress-text" data-lesson-progress="${lesson.id}"></p>
@@ -411,15 +510,23 @@ function renderLesson(lesson) {
         </div>
       </article>
     </div>`);
-  const questions = questionsFor(lesson);
-  for (const question of questions) {
-    const form = document.getElementById(`${question.id}-title`).closest("form");
-    bindQuestion(form, lesson, question);
+  for (const question of questionsFor(lesson)) {
+    bindQuestion(question, () => recordPass(lesson, question));
   }
-  if (lesson.dialogue) bindAudio(lesson);
+  if (lesson.dialogue) {
+    bindAudio(lesson);
+    const toggle = main.querySelector("#hide-translation");
+    function syncTranslation() {
+      main.querySelectorAll("[data-translation]").forEach((line) => { line.hidden = toggle.checked; });
+    }
+    toggle.addEventListener("change", syncTranslation);
+    window.addEventListener("pageshow", syncTranslation);
+    syncTranslation();
+  }
 }
 
-function bindQuestion(form, lesson, question) {
+function bindQuestion(question, onPass) {
+  const form = document.getElementById(`${question.id}-title`).closest("form");
   const feedback = form.querySelector("[data-feedback]");
   const controls = [...form.querySelectorAll("[name=answer]")];
 
@@ -448,7 +555,7 @@ function bindQuestion(form, lesson, question) {
 
     const correct = answerIsCorrect(question, value);
     feedback.dataset.result = correct ? "pass" : "retry";
-    const { justCompleted, unsaved } = correct ? recordPass(lesson, question) : {};
+    const { justCompleted, unsaved } = (correct ? onPass?.() : undefined) ?? {};
     feedback.innerHTML = `<p><strong>${correct ? "答對了。" : "再試一次。"}</strong> ${prose(correct ? question.explanation : question.retry)}</p>
       <p>${correct ? "參考答案" : "參考說法"}：${english(question.model)}</p>
       ${justCompleted ? "<p><strong>本課已完成。</strong></p>" : ""}
@@ -463,9 +570,9 @@ function bindQuestion(form, lesson, question) {
 }
 
 function bindAudio(lesson) {
-  const player = main.querySelector("audio");
-  const transcript = [...main.querySelectorAll(".transcript-lines li")];
-  const cues = dialogueCues[lesson.id] ?? [];
+  const player = main.querySelector(".player audio");
+  const transcript = [...main.querySelectorAll("[data-transcript-line]")];
+  const cues = dialogueCues[lesson?.id] ?? [];
   let currentLine = -1;
   let currentClip;
 
@@ -483,36 +590,46 @@ function bindAudio(lesson) {
     audio.pause();
     button.removeAttribute("data-playing");
     button.querySelector("[data-clip-label]").textContent = button.dataset.playLabel;
+    updateTranscript();
   }
 
   function updateTranscript() {
-    const line = player.ended || player.error || player.currentTime === 0
-      ? -1 : cues.findIndex(([start, end]) => player.currentTime >= start && player.currentTime < end);
+    let line = -1;
+    if (currentClip) line = currentClip.line;
+    else if (player && !player.paused && !player.ended && !player.error) {
+      line = cues.findIndex(([start, end]) => player.currentTime >= start && player.currentTime < end);
+    }
     if (line === currentLine) return;
     transcript[currentLine]?.removeAttribute("aria-current");
     transcript[line]?.setAttribute("aria-current", "true");
     currentLine = line;
   }
 
-  player.addEventListener("play", () => {
+  player?.addEventListener("play", () => {
     stopClip();
     player.parentElement.querySelector("[data-audio-message]").hidden = true;
+    updateTranscript();
   });
-  player.addEventListener("error", () => showAudioError(player.parentElement));
-  for (const event of ["timeupdate", "seeked", "ended"]) player.addEventListener(event, updateTranscript);
+  player?.addEventListener("error", () => showAudioError(player.parentElement));
+  for (const event of ["timeupdate", "seeked", "pause", "ended"]) player?.addEventListener(event, updateTranscript);
+  window.addEventListener("pagehide", stopClip);
   for (const button of main.querySelectorAll("[data-clip]")) {
     button.addEventListener("click", async () => {
       const alreadyPlaying = currentClip?.button === button;
       stopClip();
       if (alreadyPlaying) return;
-      player.pause();
+      player?.pause();
       const container = button.closest("[data-audio-container]");
       container.querySelector("[data-audio-message]").hidden = true;
-      const audio = new Audio(audioSource(lesson, button.dataset.clip));
-      currentClip = { audio, button };
+      const audio = new Audio(button.dataset.clip);
+      const line = Number(button.closest("[data-transcript-line]")?.dataset.transcriptLine ?? -1);
+      currentClip = { audio, button, line };
       button.dataset.playing = "";
       button.querySelector("[data-clip-label]").textContent = "停止播放";
-      audio.addEventListener("ended", () => { if (currentClip?.audio === audio) stopClip(); });
+      updateTranscript();
+      const onFinish = () => { if (currentClip?.audio === audio) stopClip(); };
+      audio.addEventListener("ended", onFinish, { once: true });
+      audio.addEventListener("pause", onFinish, { once: true });
       const onError = () => {
         if (currentClip?.audio !== audio) return;
         stopClip();
@@ -528,12 +645,94 @@ function bindAudio(lesson) {
   }
 }
 
+function renderQuickPractice() {
+  const selection = [
+    ["numbers-hours", "hours-fifteen"],
+    ["cafe-order", "cafe-service"],
+    ["numbers-hours", "hours-saturday"],
+  ].map(([lessonId, questionId]) => {
+    const lesson = findCourse(lessonId);
+    return { lesson, question: questionsFor(lesson).find(({ id }) => id === questionId) };
+  });
+  document.title = "今天練 3 題｜日常英語";
+  main.insertAdjacentHTML("beforeend", `${breadcrumbs([["今天練 3 題"]])}
+    <article class="supplement-content">
+      <header class="catalog-header">
+        <h1>今天練 3 題</h1><p>約 3 分鐘，練數字聽辨、點餐接話和讀營業告示。</p>
+      </header>
+      <section class="lesson-section" aria-labelledby="quick-title">
+        <h2 id="quick-title">練習題</h2>
+        <p class="section-intro" id="quick-count" role="status">本次通過 0／3 題</p>
+        ${selection.map(({ lesson, question }) => renderQuestion(question, { lesson, action: practiceLink, tracked: false })).join("")}
+      </section>
+      <div class="lesson-end"><div class="end-links">
+        <a href="./">回首頁</a><a href="${readingLink()}">接著練生活閱讀 ${arrow}</a>
+      </div></div>
+    </article>`);
+  const passed = new Set();
+  const count = main.querySelector("#quick-count");
+  for (const { question } of selection) {
+    bindQuestion(question, () => {
+      if (passed.has(question.id)) return;
+      passed.add(question.id);
+      count.textContent = `本次通過 ${passed.size}／3 題${passed.size === selection.length ? "，練習完成" : ""}`;
+    });
+  }
+  bindAudio();
+}
+
+function renderReading(reading) {
+  const title = "生活閱讀";
+  document.querySelector('[data-nav="reading"]').setAttribute("aria-current", "page");
+  document.title = `${reading?.title ?? title}｜日常英語`;
+  if (!reading) {
+    main.insertAdjacentHTML("beforeend", `${breadcrumbs([[title]])}
+      <header class="catalog-header path-reading">
+        <h1>${title}</h1><p>每篇約 2 分鐘，從菜單、車站公告和簡訊找出你需要的資訊。</p>
+      </header>
+      <section class="catalog-list" aria-labelledby="reading-list-title">
+        <div class="section-heading"><h2 id="reading-list-title">閱讀練習</h2><span class="meta">${readings.length} 篇</span></div>
+        <ul class="lesson-grid" role="list">${readings.map(({ id, title, goal }) => `<li>
+          <a class="lesson-card" href="${readingLink(id)}"><h3>${html(title)}</h3><p>${prose(goal)}</p>
+          <span class="card-arrow" aria-hidden="true">↗</span></a>
+        </li>`).join("")}</ul>
+      </section>`);
+    return;
+  }
+  const related = findCourse(reading.relatedLesson);
+  const action = readingLink(reading.id);
+  main.insertAdjacentHTML("beforeend", `${breadcrumbs([[title, readingLink()], [reading.title]])}
+    <article class="supplement-content">
+      <header class="lesson-header path-reading"><p class="lesson-kicker">${title}・約 2 分鐘</p>
+        <h1>${html(reading.title)}</h1><p class="lesson-goal">${prose(reading.goal)}</p>
+      </header>
+      <section class="lesson-section" aria-labelledby="reading-task-title">
+        <h2 id="reading-task-title">讀資訊</h2><p class="section-intro">${prose(reading.task)}</p>
+        ${renderArtifact(reading.artifact)}
+        ${reading.note ? `<p class="section-intro" lang="en">${html(reading.note)}</p>` : ""}
+        <details class="listen-fallback"><summary>查看繁中提示</summary><p>${prose(reading.translation)}</p></details>
+      </section>
+      <section class="lesson-section" aria-labelledby="reading-question-title">
+        <h2 id="reading-question-title">回答問題</h2>
+        ${renderQuestion(reading.question, { action, tracked: false })}
+      </section>
+      <div class="lesson-end"><div class="end-links">
+        <a href="${readingLink()}">回閱讀列表</a><a class="button button-primary" href="${courseLink(related.id)}">續練會話・${html(related.title)} ${arrow}</a>
+      </div></div>
+    </article>`);
+  bindQuestion(reading.question);
+}
+
 const params = new URLSearchParams(location.search);
 const course = findCourse(params.get("course"));
 const path = params.get("path");
 const guide = params.get("guide");
-if (course) renderLesson(course);
-else if (Object.hasOwn(paths, path)) renderPath(path);
+if (course) {
+  renderLesson(course);
+  rememberCourse(course);
+} else if (Object.hasOwn(paths, path)) renderPath(path);
 else if (params.has("guide")) renderGuide(Object.hasOwn(learningRoutes, guide) ? guide : "phonics");
+else if (params.has("practice")) renderQuickPractice();
+else if (params.has("reading")) renderReading(readings.find(({ id }) => id === params.get("reading")));
 else renderHome();
 syncProgress();

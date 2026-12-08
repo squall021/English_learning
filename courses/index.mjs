@@ -7,6 +7,14 @@ import { phonics } from "./phonics.mjs";
 import { letterNamesSpelling } from "./letter-names-spelling.mjs";
 import { grammar } from "./grammar.mjs";
 
+export const conversationTopics = {
+  餐飲: ["cafe-order", "phone-reservation", "restaurant-meal"],
+  交通: ["directions-transit", "ask-to-repeat", "transit-delay", "lost-and-found"],
+  購物: ["shopping-sizes", "shopping-returns", "supermarket-shopping"],
+  住宿: ["hotel-check-in"],
+  日常與活動: ["introductions", "numbers-hours", "invitations-reschedule", "post-office-package", "activity-registration"],
+};
+
 export const paths = {
   conversation: {
     title: "生活會話",

@@ -1,0 +1,60 @@
+export const readings = [
+  {
+    id: "cafe-menu",
+    title: "從菜單找出合適的點法",
+    goal: "看懂飲料價錢和外帶供應時間。",
+    task: "你有 90 元，想在下午 2 點買一杯外帶飲料。看看菜單上哪個選項符合條件。",
+    relatedLesson: "cafe-order",
+    artifact: {
+      type: "menu", title: "Maple Café · Afternoon Menu",
+      sizes: ["Price"], rows: [["Iced tea", "$75"], ["Latte", "$95"], ["Hot chocolate", "$90"]],
+    },
+    note: "Takeout is available from noon to 6 p.m. Hot chocolate is for here only.",
+    translation: "中午 12 點到下午 6 點提供外帶。熱巧克力限內用。",
+    question: {
+      id: "read-cafe-choice", title: "挑一杯能外帶的飲料", prompt: "你會選哪一杯？",
+      options: [["cocoa", "Hot chocolate", ""], ["latte", "Latte", ""], ["tea", "Iced tea", ""]],
+      accept: ["tea"], model: "Iced tea",
+      explanation: "冰茶 75 元，可在下午 2 點外帶。拿鐵超過預算，熱巧克力限內用。",
+      retry: "把價錢和下方的供應說明一起看。`for here only` 表示限內用。",
+    },
+  },
+  {
+    id: "train-update",
+    title: "從公告找出新發車時間和月台",
+    goal: "分辨原定時間、異動後時間和上車位置。",
+    task: "你要搭往海港的火車。看車站公告，找出現在的發車時間和月台。",
+    relatedLesson: "transit-delay",
+    artifact: {
+      type: "station", title: "Station Update · Train 204 to Harbor",
+      lines: ["The 2:10 p.m. train is delayed.", "New departure time: 2:35 p.m.", "Board at Platform 3 instead of Platform 1."],
+    },
+    translation: "原定下午 2:10 發車的列車延誤。新發車時間是下午 2:35。請改到第 3 月台上車，原月台是第 1 月台。",
+    question: {
+      id: "read-train-choice", title: "確認何時、在哪裡上車", prompt: "哪一組資訊正確？",
+      options: [["old-time", "2:10 p.m. · Platform 3", ""], ["correct", "2:35 p.m. · Platform 3", ""], ["old-platform", "2:35 p.m. · Platform 1", ""]],
+      accept: ["correct"], model: "2:35 p.m. · Platform 3",
+      explanation: "`New departure time` 後面是新發車時間。`Platform 3 instead of Platform 1` 表示改到第 3 月台。",
+      retry: "先找 `New departure time`，再讀最後一句確認要改去哪個月台。",
+    },
+  },
+  {
+    id: "meeting-text",
+    title: "讀懂朋友改時間的簡訊",
+    goal: "從改期簡訊找出新的見面時間和地點。",
+    task: "朋友傳訊息說原本的時間不能來。讀完簡訊，確認你們要在哪裡、幾點見。",
+    relatedLesson: "invitations-reschedule",
+    artifact: {
+      type: "message", title: "Message from Mia",
+      lines: ["Hi! I can't meet at the library at 3 today. My class ends at 3:30.", "Can we meet at the café next to the library at 4 instead?"],
+    },
+    translation: "嗨！我今天三點沒辦法在圖書館見面。我三點半才下課。我們可以改成四點在圖書館旁邊的咖啡店見面嗎？",
+    question: {
+      id: "read-meeting-choice", title: "確認新的見面安排", prompt: "Mia 提議在哪裡、幾點見面？",
+      options: [["old-plan", "At the library at 3.", ""], ["class-time", "At the café at 3:30.", ""], ["new-plan", "At the café at 4.", ""]],
+      accept: ["new-plan"], model: "At the café at 4.",
+      explanation: "第一句交代原計畫及下課時間。最後一句的 `at the café ... at 4 instead` 才是新的提議。",
+      retry: "找最後一句裡的地點和時間。`next to` 表示在旁邊。",
+    },
+  },
+];
