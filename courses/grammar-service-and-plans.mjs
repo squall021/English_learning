@@ -51,7 +51,7 @@ const presentPassive = {
     id: "grammar-present-passive-museum-checkin", title: "說明博物館入場流程", multiline: true,
     artifact: { type: "card", title: "Museum Entry", lines: ["Tickets: check at the entrance", "Audio guide: pick up at the front desk"] },
     prompt: "用現在式被動語態介紹兩個步驟。先用 `check` 說票券在入口查驗，再用 `pick up` 說語音導覽機在服務台領取。",
-    accept: [/^(?:(?:(?:your|the) )?tickets are|(?:your|the|a) ticket is) checked at the (?:main )?entrance (?:and )?(?:(?:an|the|your) audio guide is|(?:(?:the|your) )?audio guides are) picked up at the (?:front|information|service) desk$/u],
+    accept: [/^(?:(?:(?:your|the) )?tickets are|(?:your|the|a) ticket is) checked at the (?:main )?entrance (?:and )?(?:(?:an|the|your) audio guide is|(?:(?:the|your) )?audio guides are) picked up (?:at|from) the (?:front|information|service) desk$/u],
     model: "Your ticket is checked at the entrance. Audio guides are picked up at the front desk.",
     explanation: "單數 `your ticket` 配 `is checked`。複數 `audio guides` 配 `are picked up`。", retry: "先用 `Your ticket is checked` 介紹驗票位置，再用 `Audio guides are picked up` 介紹領取位置。",
   },
@@ -110,10 +110,10 @@ const suitability = {
   final: {
     id: "grammar-suitability-pick-a-suitcase", title: "幫朋友比較兩個行李箱", multiline: true,
     artifact: { type: "card", title: "Suitcase Check", lines: ["Blue: I can't lift it.", "Gray: I can carry it."] },
-    prompt: "先用 `too … to` 和 `lift` 說藍色行李箱太重，拿不起來。再用 `… enough to` 和 `carry` 說灰色行李箱夠輕，可以提著走。",
-    accept: [/^(?:the )?blue (?:suitcase|one) is too heavy (?:for me )?to lift (?:but )?(?:the )?gr[ae]y (?:suitcase|one) is light enough (?:for me )?to carry$/u],
+    prompt: "用兩個完整的分句比較行李箱。先用 `too … to` 和 `lift` 說藍色行李箱太重，拿不起來。再用 `… enough to` 和 `carry` 說灰色行李箱夠輕，可以提著走。",
+    accept: [/^(?:the|this) blue (?:suitcase|one) is too heavy (?:for me )?to lift (?:but )?(?:the|this) gr[ae]y (?:suitcase|one) is light enough (?:for me )?to carry$/u],
     model: "The blue suitcase is too heavy to lift. The gray suitcase is light enough to carry.",
-    explanation: "`too heavy to lift` 說明障礙，`light enough to carry` 說明程度足以完成動作。", retry: "藍色那個用 `too heavy to lift`，灰色那個用 `light enough to carry`。",
+    explanation: "`too heavy to lift` 說明障礙，`light enough to carry` 說明程度足以完成動作。", retry: "用 `the blue suitcase` 或 `this blue suitcase` 指出藍色行李箱，再用 `too heavy to lift` 說明重量。灰色行李箱也用 `the` 或 `this` 指出，再接 `is light enough to carry`。",
   },
   relatedLesson: "post-office-package",
 };

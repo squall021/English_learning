@@ -2,11 +2,11 @@ import { conversationTopics, lessons, paths } from "../courses/index.mjs";
 import { readings } from "../courses/reading.mjs";
 import { answerIsCorrect } from "./answers.mjs";
 import { learningRoutes } from "./learning-guide.mjs";
+import { legacyProgressKey, progressKeyPrefix, questionsFor, readProgress, savePass } from "./progress.mjs";
 import { dialogueCues } from "../assets/audio/cues.mjs";
 
 const main = document.querySelector("main");
 const announcement = document.querySelector("#announcement");
-const storageKey = "english-learning:progress:v1";
 const recentCourseKey = "english-learning:recent-course:v1";
 const courseLink = (id) => `?course=${encodeURIComponent(id)}`;
 const pathLink = (path) => `?path=${encodeURIComponent(path)}`;
@@ -22,23 +22,25 @@ const html = (value) => String(value).replace(/[&<>"']/gu, (character) => escape
 const english = (value) => `<span lang="en">${html(value)}</span>`;
 const prose = (value) => value.split("`").map((part, index) => index % 2 ? english(part) : html(part)).join("");
 
-const questionsFor = (lesson) => [...lesson.practice, lesson.final];
-const answersFor = (lesson, data) => questionsFor(lesson).filter(({ id }) => data[lesson.id]?.includes(id)).map(({ id }) => id);
-
-function readProgress() {
-  const stored = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
-  const data = Object.fromEntries(lessons.map(({ id }) => [id, Array.isArray(stored?.[id]) ? stored[id] : []]));
-  return Object.fromEntries(lessons.map((lesson) => [lesson.id, answersFor(lesson, data)]));
-}
-
 let progress = {};
 let storageAvailable = true;
-try {
-  progress = readProgress();
-} catch (error) {
-  // 格式損壞時仍可在下一次通過題目時寫入新進度。
-  storageAvailable = error instanceof SyntaxError;
+const unsavedPasses = new Map();
+
+function addPass(lessonId, questionId) {
+  const passed = progress[lessonId] ??= [];
+  if (!passed.includes(questionId)) passed.push(questionId);
 }
+
+function loadProgress() {
+  try {
+    progress = readProgress(localStorage, lessons);
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  for (const [questionId, lessonId] of unsavedPasses) addPass(lessonId, questionId);
+}
+loadProgress();
 
 const passedCount = (lesson) => progress[lesson.id]?.length ?? 0;
 const isComplete = (lesson) => passedCount(lesson) === questionsFor(lesson).length;
@@ -53,7 +55,7 @@ function syncProgress() {
   const siteProgress = document.querySelector("#site-progress");
   siteProgress.textContent = `已完成 ${total}／${lessons.length} 課`;
   siteProgress.hidden = false;
-  document.querySelector("#storage-note").textContent = storageAvailable
+  document.querySelector("#storage-note").textContent = storageAvailable && !unsavedPasses.size
     ? "學習進度保存在這個瀏覽器。"
     : "瀏覽器無法儲存進度，關閉或重新整理頁面後會清除本次紀錄。";
 
@@ -101,39 +103,44 @@ function syncHomeResume() {
 }
 
 function recordPass(lesson, question) {
-  try {
-    const stored = readProgress();
-    for (const { id } of lessons) {
-      progress[id] = [...new Set([...(progress[id] ?? []), ...stored[id]])];
-    }
-  } catch {
-    // 即使無法讀取本機儲存，當頁仍會保留已通過的題目。
-  }
+  loadProgress();
   const wasComplete = isComplete(lesson);
-  const hadPassed = progress[lesson.id]?.includes(question.id);
-  if (!hadPassed) progress[lesson.id] = [...(progress[lesson.id] ?? []), question.id];
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(progress));
-    storageAvailable = true;
-  } catch {
-    storageAvailable = false;
+  if (!progress[lesson.id]?.includes(question.id)) {
+    addPass(lesson.id, question.id);
+    unsavedPasses.set(question.id, lesson.id);
+  }
+  for (const [questionId, lessonId] of unsavedPasses) {
+    try {
+      savePass(localStorage, lessonId, questionId);
+      unsavedPasses.delete(questionId);
+    } catch {
+      // 當頁繼續顯示通過紀錄，下次答對時重試儲存。
+    }
   }
   syncProgress();
-  return { justCompleted: !wasComplete && isComplete(lesson), unsaved: !storageAvailable && !hadPassed };
+  return { justCompleted: !wasComplete && isComplete(lesson), unsaved: unsavedPasses.has(question.id) };
 }
 
 function refreshProgress() {
-  try {
-    progress = readProgress();
-  } catch {
-    // 保留當頁仍可使用的進度。
-  }
+  loadProgress();
   syncProgress();
 }
 
 window.addEventListener("storage", (event) => {
-  if (event.key === storageKey || event.key === null) refreshProgress();
-  else if (event.key === recentCourseKey) syncHomeResume();
+  if (event.key === recentCourseKey) {
+    syncHomeResume();
+    return;
+  }
+  if (event.key === null) {
+    progress = {};
+    unsavedPasses.clear();
+  }
+  if (event.key === null || event.key === legacyProgressKey || event.key.startsWith(progressKeyPrefix)) {
+    refreshProgress();
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshProgress();
 });
 window.addEventListener("pageshow", (event) => {
   if (!event.persisted) return;

@@ -57,8 +57,8 @@
 | `grammar-too-many-too-much-enough` | 基礎文法 28 | too many／too much／enough：說數量是否合適 | 延伸第 12、13 課的可數與不可數名詞，回報野餐用品太多或不夠。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
 | `grammar-relative-clauses` | 基礎文法 29 | 關係子句入門：用 who／which／that 描述人或物 | 在名詞後補上辨認線索，向失物招領服務台描述遺失的水壺。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
 | `grammar-past-passive` | 基礎文法 30 | 過去式被動語態：用 was／were 說明發生了什麼 | 結合第 9 課的 `was／were` 和第 20–22 課練過的過去分詞，回報已完成的事項。 | [文法教材](courses/grammar-habits-and-descriptions.mjs) |
-| `grammar-present-passive` | 基礎文法 31 | 現在式被動語態：說明服務流程與例行安排 | 延伸第 30 課的被動語態，介紹博物館驗票與領取語音導覽機的流程。 | [文法教材](courses/grammar-service-and-plans.mjs) |
-| `grammar-too-to-enough-to` | 基礎文法 32 | too … to／… enough to：說明能否做到 | 從第 28 課的 `enough + 名詞` 延伸到 `形容詞 + enough`，比較行李是否提得動。 | [文法教材](courses/grammar-service-and-plans.mjs) |
+| `grammar-present-passive` | 基礎文法 31 | 現在式被動語態：說明服務流程與例行安排 | 延伸第 30 課的被動語態，說明在哪裡驗票及從哪裡領取語音導覽機。 | [文法教材](courses/grammar-service-and-plans.mjs) |
+| `grammar-too-to-enough-to` | 基礎文法 32 | too … to／… enough to：說明能否做到 | 從第 28 課的 `enough + 名詞` 延伸到 `形容詞 + enough`，用完整分句比較兩個行李箱是否提得動。 | [文法教材](courses/grammar-service-and-plans.mjs) |
 | `grammar-indirect-wh-questions` | 基礎文法 33 | 間接疑問句：用 Could you tell me …? 禮貌詢問 | 結合第 5 課的禮貌請求與第 11 課的疑問詞，向館員詢問閉館時間。 | [文法教材](courses/grammar-service-and-plans.mjs) |
 | `grammar-future-time-clauses` | 基礎文法 34 | 未來時間子句：用 when／before／after 安排行動順序 | 延伸第 10 課的 `will`，寫一則抵達後聯絡的簡訊。 | [文法教材](courses/grammar-service-and-plans.mjs) |
 | `grammar-second-conditional` | 基礎文法 35 | 第二類條件句：用 if 和 would 談假想情況 | 對照第 25 課的備案句型，描述週六若放假會怎麼安排。 | [文法教材](courses/grammar-service-and-plans.mjs) |
