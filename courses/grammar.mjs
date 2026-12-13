@@ -4,6 +4,7 @@ import { grammarQuestionsAndQuantity } from "./grammar-questions-quantity.mjs";
 import { grammarPlansAndExperiences } from "./grammar-plans-experiences.mjs";
 import { grammarUpdatesAndInstructions } from "./grammar-updates-and-instructions.mjs";
 import { grammarHabitsAndDescriptions } from "./grammar-habits-and-descriptions.mjs";
+import { grammarServiceAndPlans } from "./grammar-service-and-plans.mjs";
 
 const beVerb = {
   id: "grammar-be-verb",
@@ -101,4 +102,5 @@ export const grammar = [
   ...grammarPlansAndExperiences,
   ...grammarUpdatesAndInstructions,
   ...grammarHabitsAndDescriptions,
+  ...grammarServiceAndPlans,
 ];
