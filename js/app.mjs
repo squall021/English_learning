@@ -338,7 +338,7 @@ function bindCatalog(items) {
 function renderDirectory(lesson) {
   const group = paths[lesson.path];
   return `<aside class="directory">
-    <details ${matchMedia("(min-width: 58rem)").matches ? "open" : ""}>
+    <details ${matchMedia("(min-width: 70rem)").matches ? "open" : ""}>
       <summary>課程目錄</summary>
       <nav aria-label="${group.title}課程目錄"><ol role="list">${group.lessons.map((item) => `<li>
         <a href="${courseLink(item.id)}" ${item.id === lesson.id ? 'aria-current="page"' : ""}>
@@ -474,6 +474,7 @@ function renderLesson(lesson) {
   const related = findCourse(lesson.relatedLesson);
   const grammar = lesson.grammar;
   document.title = `${lesson.title}｜日常英語`;
+  document.querySelector(`[data-nav="${lesson.path}"]`).setAttribute("aria-current", "location");
   main.insertAdjacentHTML("beforeend", `${breadcrumbs([[group.title, pathLink(lesson.path)], [lesson.title]])}
     <div class="lesson-layout">
       ${renderDirectory(lesson)}
@@ -683,7 +684,7 @@ function renderQuickPractice() {
 
 function renderReading(reading) {
   const title = "生活閱讀";
-  document.querySelector('[data-nav="reading"]').setAttribute("aria-current", "page");
+  document.querySelector('[data-nav="reading"]').setAttribute("aria-current", reading ? "location" : "page");
   document.title = `${reading?.title ?? title}｜日常英語`;
   if (!reading) {
     main.insertAdjacentHTML("beforeend", `${breadcrumbs([[title]])}
@@ -732,7 +733,13 @@ if (course) {
   rememberCourse(course);
 } else if (Object.hasOwn(paths, path)) renderPath(path);
 else if (params.has("guide")) renderGuide(Object.hasOwn(learningRoutes, guide) ? guide : "phonics");
-else if (params.has("practice")) renderQuickPractice();
+else if (params.has("practice")) {
+  document.querySelector('[data-nav="home"]').setAttribute("aria-current", "location");
+  renderQuickPractice();
+}
 else if (params.has("reading")) renderReading(readings.find(({ id }) => id === params.get("reading")));
-else renderHome();
+else {
+  document.querySelector('[data-nav="home"]').setAttribute("aria-current", "page");
+  renderHome();
+}
 syncProgress();
