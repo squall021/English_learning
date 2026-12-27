@@ -8,7 +8,7 @@ import { dialogueCues } from "../assets/audio/cues.mjs";
 const main = document.querySelector("main");
 const announcement = document.querySelector("#announcement");
 const recentCourseKey = "english-learning:recent-course:v1";
-const courseLink = (id) => `?course=${encodeURIComponent(id)}`;
+const courseLink = (id, route) => `?course=${encodeURIComponent(id)}${route ? `&route=${encodeURIComponent(route)}` : ""}`;
 const pathLink = (path) => `?path=${encodeURIComponent(path)}`;
 const guideLink = (path) => `?guide=${encodeURIComponent(path)}`;
 const readingLink = (id) => id ? `?reading=${encodeURIComponent(id)}` : "?reading";
@@ -252,9 +252,9 @@ function renderGuide(key) {
             return `<li${first ? ' class="guide-first-step"' : ""}>
               <span class="step-number" aria-hidden="true">${index + 1}</span>
               <div>
-                <h3${first ? ' id="guide-first-course"' : ""}>${first ? title : `<a href="${courseLink(id)}">${title} ${arrow}</a>`}</h3>
+                <h3${first ? ' id="guide-first-course"' : ""}>${first ? title : `<a href="${courseLink(id, key)}">${title} ${arrow}</a>`}</h3>
                 <p>${prose(task)}</p>
-                ${first ? `<a class="button button-primary" href="${courseLink(id)}" aria-describedby="guide-first-course">開始第一課 ${arrow}</a>` : ""}
+                ${first ? `<a class="button button-primary" href="${courseLink(id, key)}" aria-describedby="guide-first-course">開始第一課 ${arrow}</a>` : ""}
               </div>
             </li>`;
           }).join("")}
@@ -345,7 +345,7 @@ function bindCatalog(items) {
 function renderDirectory(lesson) {
   const group = paths[lesson.path];
   return `<aside class="directory">
-    <details ${matchMedia("(min-width: 70rem)").matches ? "open" : ""}>
+    <details>
       <summary>課程目錄</summary>
       <nav aria-label="${group.title}課程目錄"><ol role="list">${group.lessons.map((item) => `<li>
         <a href="${courseLink(item.id)}" ${item.id === lesson.id ? 'aria-current="page"' : ""}>
@@ -354,6 +354,20 @@ function renderDirectory(lesson) {
         </a></li>`).join("")}</ol></nav>
     </details>
   </aside>`;
+}
+
+function bindDirectory() {
+  const wide = matchMedia("(min-width: 70rem)");
+  const directory = main.querySelector(".directory details");
+  const summary = directory.querySelector("summary");
+  function adapt() {
+    if (!wide.matches && directory.contains(document.activeElement)) summary.focus();
+    directory.open = wide.matches;
+  }
+  adapt();
+  wide.addEventListener("change", adapt);
+  // 手動展開或收合後，這一頁以學習者的選擇為準。
+  summary.addEventListener("click", () => wide.removeEventListener("change", adapt), { once: true });
 }
 
 function renderArtifact(artifact) {
@@ -475,9 +489,16 @@ function renderQuestion(question, { lesson, action = courseLink(lesson.id), trac
   </form>`;
 }
 
-function renderLesson(lesson) {
+function guideSteps(key, lesson) {
+  const steps = Object.hasOwn(learningRoutes, key) ? learningRoutes[key].steps : [];
+  const index = steps.findIndex(([id]) => id === lesson.id);
+  return index < 0 ? [] : steps.slice(index).map(([id]) => findCourse(id));
+}
+
+function renderLesson(lesson, route) {
   const group = paths[lesson.path];
   const next = group.lessons[group.lessons.findIndex(({ id }) => id === lesson.id) + 1];
+  const [, guided] = guideSteps(route, lesson);
   const related = findCourse(lesson.relatedLesson);
   const grammar = lesson.grammar;
   document.title = `${lesson.title}｜日常英語`;
@@ -488,9 +509,10 @@ function renderLesson(lesson) {
       <article class="lesson-content">
         <header class="lesson-header path-${lesson.path}">
           <p class="lesson-kicker">${group.title}・第 ${pad(lesson.number)} 課</p>
-          <h1>${html(lesson.title)}</h1><p class="lesson-goal">${prose(lesson.goal)}</p>
+          <h1 id="lesson-title" tabindex="-1">${html(lesson.title)}</h1><p class="lesson-goal">${prose(lesson.goal)}</p>
           <div class="lesson-header-bottom"><span class="meta">約 ${lesson.minutes ?? 8} 分鐘</span>
-            <span class="status-chip" data-lesson-status="${lesson.id}"></span></div>
+            <span class="status-chip" data-lesson-status="${lesson.id}"></span>
+            <a class="practice-jump" href="#practice-title">前往練習 ↓</a></div>
         </header>
         ${grammar ? renderGrammar(grammar) : `
         <section class="lesson-section task-section" aria-labelledby="task-title">
@@ -513,11 +535,20 @@ function renderLesson(lesson) {
           <progress aria-labelledby="lesson-progress-text" max="${questionsFor(lesson).length}" data-lesson-progress="${lesson.id}"></progress>
           <p>本課題目全部通過後，課程會標記為已完成。</p>
           <div class="end-links"><a href="${pathLink(lesson.path)}">回課程列表</a>
-            ${next ? `<a class="button button-primary" href="${courseLink(next.id)}">下一課：${html(next.title)} ${arrow}</a>` : ""}
+            ${guided ? `<a class="button button-primary" href="${courseLink(guided.id, route)}">依指南繼續：${html(guided.title)} ${arrow}</a>` : ""}
+            ${next && next.id !== guided?.id ? `<a${guided ? "" : ' class="button button-primary"'} href="${courseLink(next.id)}">${guided ? "下一堂發音課" : "下一課"}：${html(next.title)} ${arrow}</a>` : ""}
             ${related ? `<a href="${courseLink(related.id)}">續練會話・${html(related.title)} ${arrow}</a>` : ""}</div>
         </div>
       </article>
     </div>`);
+  bindDirectory();
+  document.querySelector(".skip-link").href = "#lesson-title";
+  main.querySelector(".practice-jump").addEventListener("click", (event) => {
+    event.preventDefault();
+    const form = main.querySelector(".question");
+    form.querySelector("[name=answer]").focus({ preventScroll: true });
+    form.scrollIntoView({ block: "start" });
+  });
   for (const question of questionsFor(lesson)) {
     bindQuestion(question, () => recordPass(lesson, question));
   }
@@ -530,6 +561,18 @@ function renderLesson(lesson) {
     toggle.addEventListener("change", syncTranslation);
     window.addEventListener("pageshow", syncTranslation);
     syncTranslation();
+  }
+}
+
+function revealFeedback(feedback) {
+  const rect = feedback.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const nav = document.querySelector(".site-nav");
+  const bottom = Math.min(top + (viewport?.height ?? innerHeight),
+    getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight);
+  if (rect.top < top || rect.bottom > bottom) {
+    window.scrollBy(0, Math.min(rect.top - top - 12, rect.bottom - bottom + 12));
   }
 }
 
@@ -558,6 +601,7 @@ function bindQuestion(question, onPass) {
       feedback.textContent = question.options ? "請先選擇一個答案。" : "請先輸入英文答案。";
       if (document.activeElement === controls[0]) announce(feedback);
       else controls[0].focus();
+      revealFeedback(feedback);
       return;
     }
 
@@ -569,6 +613,7 @@ function bindQuestion(question, onPass) {
       ${justCompleted ? "<p><strong>本課已完成。</strong></p>" : ""}
       ${unsaved ? "<p>瀏覽器無法儲存本次進度。</p>" : ""}`;
     announce(feedback);
+    revealFeedback(feedback);
   });
   form.addEventListener("input", () => {
     updateInputState(false);
@@ -736,7 +781,7 @@ const course = findCourse(params.get("course"));
 const path = params.get("path");
 const guide = params.get("guide");
 if (course) {
-  renderLesson(course);
+  renderLesson(course, params.get("route"));
   rememberCourse(course);
 } else if (Object.hasOwn(paths, path)) renderPath(path);
 else if (params.has("guide")) renderGuide(Object.hasOwn(learningRoutes, guide) ? guide : "phonics");

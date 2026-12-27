@@ -325,6 +325,9 @@ img { display: block; max-inline-size: 100%; }
 .lesson-goal { color: #edf2f6; font-size: clamp(1rem, .94rem + .4vw, 1.15rem); }
 .lesson-header-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-block-start: .95rem; }
 .lesson-header .meta { color: #dce8f3; }
+.lesson-header :focus-visible { outline-color: var(--coral); }
+.practice-jump { margin-inline-start: auto; padding-block: .5rem; color: var(--paper); font-weight: 700; }
+.question, #lesson-title { scroll-margin-block-start: 1rem; }
 .step-heading { display: flex; gap: .72rem; align-items: center; }
 .step-heading h2 { font-size: clamp(1.23rem, 1.12rem + .65vw, 1.65rem); }
 .section-intro { margin-block: .62rem .9rem; color: var(--muted); }
