@@ -13,7 +13,8 @@ const desktop = { viewport: { width: 1440, height: 900 } };
 async function run(browser, origin) {
   const errors = [];
   async function check(name, settings, test) {
-    const p = await browser.newPage({ ...settings, baseURL: origin, locale: "zh-TW" });
+    const context = await browser.newContext({ ...settings, baseURL: origin, locale: "zh-TW" });
+    const p = await context.newPage();
     p.setDefaultTimeout(5000);
     p.on("pageerror", (error) => errors.push(error));
     p.on("response", (r) => { if (r.status() >= 400) errors.push(r.url()); });
@@ -28,7 +29,7 @@ async function run(browser, origin) {
       console.error("失敗", name, error.message);
       errors.push(error);
     } finally {
-      await p.close();
+      await context.close();
     }
   }
 
@@ -118,6 +119,14 @@ async function run(browser, origin) {
     await open();
     assert.match(await p.innerText("#home-primary"), /第 2 題/);
     assert.match(await p.innerText("#home-resume"), /2／4/);
+    assert.ok(await p.locator("#home-resume").evaluate(el => {
+      const node = el.lastChild;
+      const start = node.textContent.indexOf("已通過");
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, node.textContent.length);
+      return range.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight);
+    }), "通過題數應在同一行");
     await p.tap("#home-primary");
     const second = p.locator("form").nth(1);
     await second.waitFor();
@@ -128,6 +137,8 @@ async function run(browser, origin) {
     await p.locator(".check-button").last().tap();
     await open();
     assert.equal(await p.getAttribute("#home-primary", "href"), "?course=grammar-present-simple");
+    assert.ok((await p.locator("#home-resume").boundingBox()).y < (await p.locator("#home-primary").boundingBox()).y,
+      "下一課名稱應在主按鈕前，與快練按鈕分開");
     await p.getByRole("link", { name: /複習/ }).first().tap();
     assert.equal(await p.innerText("h1"), "主詞與 be 動詞");
   });
@@ -151,6 +162,129 @@ async function run(browser, origin) {
     assert.equal(await p.locator(".lesson-card:visible").count(), 1);
   });
 
+  await check("網站分頁圖示可解碼", desktop, async (p, open) => {
+    await open();
+    assert.ok(await p.evaluate(async () => {
+      const icon = document.querySelector('link[rel="icon"]');
+      if (!icon) return false;
+      const img = new Image();
+      img.src = icon.href;
+      await img.decode();
+      return img.naturalWidth > 0;
+    }));
+  });
+
+  for (const order of [[0, 1, 2], [2, 1, 0]]) {
+    await check("快練完成提示、去重與再練 " + order.join("→"), phone, async (p, open) => {
+      await open("?practice");
+      for (const i of order) {
+        const form = p.locator("form").nth(i);
+        if (i === 1) await form.locator("input").fill("To go, please.");
+        else await form.locator('input[value="' + (i === 0 ? "fifteen" : "saturday") + '"]').check();
+        await form.locator(".check-button").tap();
+        if (i === order[0]) {
+          await form.locator(".check-button").tap();
+          assert.match(await p.innerText("#quick-count"), /1／3/);
+        }
+      }
+      const summary = p.locator("#quick-summary");
+      assert.equal(await summary.count(), 1);
+      assert.match(await summary.innerText(), /3／3/);
+      const rect = await summary.boundingBox();
+      assert.ok(rect.y >= 0 && rect.y + rect.height <= (await p.locator(".site-nav").boundingBox()).y);
+      assert.match(await p.innerText("#announcement"), /3／3/);
+      await summary.getByText("再練一次").tap();
+      await p.getByText(/本次通過 0／3/).waitFor();
+      assert.equal(await p.locator("input:checked, .feedback:visible, #quick-summary:visible").count(), 0);
+      assert.equal(await p.inputValue('input[type="text"]'), "");
+      assert.equal(await p.evaluate(() => localStorage.length), 0);
+    });
+  }
+  await check("輸入法選字完成後才篩選", desktop, async (p, open) => {
+    await open("?path=grammar");
+    await p.locator("#catalog-query").evaluate(el => {
+      el.dispatchEvent(new CompositionEvent("compositionstart"));
+      el.value = "被動";
+      el.dispatchEvent(new InputEvent("input", { isComposing: true, bubbles: true }));
+    });
+    assert.equal(await p.locator(".lesson-card:visible").count(), 35);
+    await p.dispatchEvent("#catalog-query", "compositionend");
+    assert.equal(await p.locator(".lesson-card:visible").count(), 2);
+  });
+
+  await check("匯入舊版紀錄並同步另一分頁的進度", desktop, async (p, open) => {
+    await open();
+    const other = await p.context().newPage();
+    await other.goto("/" + grammar);
+    await other.evaluate(() => localStorage.setItem("english-learning:progress:v1",
+      JSON.stringify({ "grammar-be-verb": ["grammar-be-am"] })));
+    await p.locator("#home-primary").filter({ hasText: "第 2 題" }).waitFor();
+    await other.click('[for="grammar-be-is-are-is-are"]');
+    await other.locator(".check-button").nth(1).click();
+    await p.locator("#home-primary").filter({ hasText: "第 3 題" }).waitFor();
+    await other.close();
+    await p.reload();
+    assert.match(await p.innerText("#home-resume"), /2／4/);
+  });
+
+  await check("儲存失敗時提示並在下次答對重試", phone, async (p, open) => {
+    await open(grammar);
+    await p.evaluate(() => {
+      window.originalSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw new DOMException("儲存空間不足", "QuotaExceededError"); };
+    });
+    await p.fill("#grammar-be-am-answer", "am");
+    await p.locator(".check-button").first().tap();
+    assert.match(await p.innerText(".feedback:visible"), /無法儲存/);
+    await p.evaluate(() => { Storage.prototype.setItem = window.originalSetItem; });
+    await p.tap('[for="grammar-be-is-are-is-are"]');
+    await p.locator(".check-button").nth(1).tap();
+    await p.reload();
+    assert.match(await p.innerText("#lesson-progress-text"), /2／4/);
+  });
+  await check("指南完成短母音後，首頁接到會話，改從一般目錄則接字母組合", phone, async (p, open) => {
+    await open("?guide=phonics");
+    await p.locator('.guide-steps a[href*="short-vowels"]').tap();
+    await p.waitForSelector(".lesson-header");
+    await p.evaluate(async () => {
+      const { lessons } = await import("./courses/index.mjs");
+      const lesson = lessons.find(l => l.id === "short-vowels");
+      for (const [index, q] of [...lesson.practice, lesson.final].entries()) {
+        const form = document.forms[index];
+        form.querySelector('input[value="' + q.accept[0] + '"]').click();
+        form.requestSubmit();
+      }
+    });
+    await open();
+    assert.match(await p.getAttribute("#home-primary", "href"), /course=introductions&route=phonics/);
+    await open("?course=short-vowels");
+    await open();
+    assert.equal(await p.getAttribute("#home-primary", "href"), "?course=letter-groups");
+  });
+
+  await check("播放整段、切換單句、隱藏翻譯，音訊損壞仍能展開原文", phone, async (p, open) => {
+    await open("?course=cafe-order");
+    await p.tap("#transcript summary");
+    await p.tap("#hide-translation");
+    assert.equal(await p.locator("[data-translation]:visible").count(), 0);
+    await p.locator("audio").evaluate(a => a.play());
+    await p.waitForFunction(() => document.querySelector("audio").currentTime > 0.1 &&
+      document.querySelector("[data-transcript-line][aria-current]"));
+    await p.locator("[data-transcript-line] button").nth(1).tap();
+    await p.locator('[data-transcript-line="1"][aria-current] [data-playing]').waitFor();
+    assert.ok(await p.locator("audio").evaluate(a => a.paused));
+    await p.locator("[data-playing]").waitFor({ state: "detached" });
+    await p.route("**/*.mp3*", r => r.fulfill({ status: 200, contentType: "audio/mpeg", body: "" }));
+    await open("?practice");
+    await p.locator("[data-clip]").first().tap();
+    await p.waitForSelector("[data-audio-message]:visible");
+    await p.tap(".listen-fallback summary");
+    assert.match(await p.innerText(".listen-fallback p"), /fifteen/i);
+  });
+
+  if (process.argv.includes("--full")) {
+    await check("全站教材、版面與音訊", phone, require("./course-sweep.cjs"));
+  }
   if (errors.length) throw new Error(errors.length + " 項錯誤");
 }
 

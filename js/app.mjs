@@ -49,8 +49,9 @@ const passedCount = (lesson) => progress[lesson.id]?.length ?? 0;
 const isComplete = (lesson) => passedCount(lesson) === questionsFor(lesson).length;
 const statusText = (lesson) => isComplete(lesson) ? "已完成" : passedCount(lesson) ? "練習中" : "尚未開始";
 
-function announce(content) {
+function announce(content, extra) {
   announcement.replaceChildren(...Array.from(content.childNodes, (node) => node.cloneNode(true)));
+  if (extra) announcement.append(" ", extra);
 }
 
 function syncProgress() {
@@ -119,9 +120,9 @@ function syncHomeResume() {
   const note = document.querySelector("#home-resume");
   const details = [];
   if (allDone) details.push(`全部 ${lessons.length} 課已完成`);
-  if (lesson) details.push(lesson.title);
+  if (lesson) details.push(`${paths[lesson.path].title} ${pad(lesson.number)}　${lesson.title}`);
   if (partial) details.push(`已通過 ${passedCount(lesson)}／${questionsFor(lesson).length} 題`);
-  note.textContent = details.join(" · ");
+  note.textContent = details.join("\n");
   note.hidden = !details.length;
   const review = document.querySelector("#home-review");
   review.hidden = !completed || allDone;
@@ -229,11 +230,11 @@ function renderHome() {
         <p class="hero-kicker">給入門與重新起步的你</p>
         <h1 id="hero-title">把英語，<br>用在日常<span>。</span></h1>
         <p>從一杯咖啡、一段問路開始。每堂課練一個生活情境。</p>
+        <p class="home-resume" id="home-resume" hidden></p>
         <div class="hero-actions">
           <a class="button button-accent" id="home-primary" href="#choose-first-lesson" aria-describedby="home-resume"><span>找到我的第一課</span><span aria-hidden="true">↓</span></a>
           <a class="button button-outline" href="${practiceLink}">今天練 3 題 ${arrow}</a>
         </div>
-        <p class="home-resume" id="home-resume" hidden></p>
         <a class="home-review" id="home-review" hidden></a>
       </div>
       <img class="hero-image" src="assets/cafe-hero.webp" alt="" width="1160" height="773" fetchpriority="high">
@@ -596,16 +597,16 @@ function jumpToPractice(lesson) {
   form.scrollIntoView({ block: "start" });
 }
 
-function revealFeedback(feedback) {
+function revealFeedback(feedback, summary) {
   const rect = feedback.getBoundingClientRect();
   const viewport = window.visualViewport;
   const top = viewport?.offsetTop ?? 0;
   const nav = document.querySelector(".site-nav");
   const bottom = Math.min(top + (viewport?.height ?? innerHeight),
     getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight);
-  if (rect.top < top || rect.bottom > bottom) {
-    window.scrollBy(0, Math.min(rect.top - top - 12, rect.bottom - bottom + 12));
-  }
+  const end = summary ? summary.getBoundingClientRect().bottom : rect.bottom;
+  if (rect.top < top) window.scrollBy(0, rect.top - top - 12);
+  else if (end > bottom) window.scrollBy(0, Math.min(rect.top - top - 12, end - bottom + 12));
 }
 
 function bindQuestion(question, onPass) {
@@ -639,13 +640,13 @@ function bindQuestion(question, onPass) {
 
     const correct = answerIsCorrect(question, value);
     feedback.dataset.result = correct ? "pass" : "retry";
-    const { justCompleted, unsaved } = (correct ? onPass?.() : undefined) ?? {};
+    const { justCompleted, unsaved, summary, message } = (correct ? onPass?.(form) : undefined) ?? {};
     feedback.innerHTML = `<p><strong>${correct ? "答對了。" : "再試一次。"}</strong> ${prose(correct ? question.explanation : question.retry)}</p>
       <p>${correct ? "參考答案" : "參考說法"}：${english(question.model)}</p>
       ${justCompleted ? "<p><strong>本課已完成。</strong></p>" : ""}
       ${unsaved ? "<p>瀏覽器無法儲存本次進度。</p>" : ""}`;
-    announce(feedback);
-    revealFeedback(feedback);
+    announce(feedback, message);
+    revealFeedback(feedback, summary);
   });
   form.addEventListener("input", () => {
     updateInputState(false);
@@ -747,7 +748,7 @@ function renderQuickPractice() {
       </header>
       <section class="lesson-section" aria-labelledby="quick-title">
         <h2 id="quick-title">練習題</h2>
-        <p class="section-intro" id="quick-count" role="status">本次通過 0／3 題</p>
+        <p class="section-intro" id="quick-count">本次通過 0／3 題</p>
         ${selection.map(({ lesson, question }) => renderQuestion(question, { lesson, action: practiceLink, tracked: false })).join("")}
       </section>
       <div class="lesson-end"><div class="end-links">
@@ -757,10 +758,19 @@ function renderQuickPractice() {
   const passed = new Set();
   const count = main.querySelector("#quick-count");
   for (const { question } of selection) {
-    bindQuestion(question, () => {
+    bindQuestion(question, (form) => {
       if (passed.has(question.id)) return;
       passed.add(question.id);
       count.textContent = `本次通過 ${passed.size}／3 題${passed.size === selection.length ? "，練習完成" : ""}`;
+      if (passed.size < selection.length) return { message: count.textContent };
+      form.insertAdjacentHTML("afterend", `<section id="quick-summary" aria-labelledby="quick-complete">
+        <h2 id="quick-complete">今天的練習完成了！</h2>
+        <p><strong>通過 3／3 題</strong> · 數字聽辨、點餐接話、營業時間閱讀</p>
+        <div class="end-links"><a class="button button-primary" href="${practiceLink}">再練一次</a>
+          <a href="${readingLink()}">接著練生活閱讀 ${arrow}</a></div>
+      </section>`);
+      main.querySelector(".lesson-end").hidden = true;
+      return { summary: main.querySelector("#quick-summary"), message: count.textContent };
     });
   }
   bindAudio();
