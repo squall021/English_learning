@@ -2,12 +2,15 @@ import { conversationTopics, lessons, paths } from "../courses/index.mjs";
 import { readings } from "../courses/reading.mjs";
 import { answerIsCorrect } from "./answers.mjs";
 import { learningRoutes } from "./learning-guide.mjs";
+import { firstPending, guideSteps, resumeTarget } from "./learning-flow.mjs";
+import { buildCatalog, searchCatalog } from "./catalog.mjs";
 import { legacyProgressKey, progressKeyPrefix, questionsFor, readProgress, savePass } from "./progress.mjs";
 import { dialogueCues } from "../assets/audio/cues.mjs";
 
 const main = document.querySelector("main");
 const announcement = document.querySelector("#announcement");
 const recentCourseKey = "english-learning:recent-course:v1";
+const recentGuideKey = "english-learning:recent-guide:v1";
 const courseLink = (id, route) => `?course=${encodeURIComponent(id)}${route ? `&route=${encodeURIComponent(route)}` : ""}`;
 const pathLink = (path) => `?path=${encodeURIComponent(path)}`;
 const guideLink = (path) => `?guide=${encodeURIComponent(path)}`;
@@ -73,11 +76,19 @@ function syncProgress() {
     }
   }
   syncHomeResume();
+  if (course) {
+    const jump = main.querySelector(".practice-jump");
+    const index = firstPending(course, progress);
+    jump.textContent = index < 0 ? "複習練習題 ↓" : passedCount(course) ? `繼續第 ${index + 1} 題 ↓` : "前往練習 ↓";
+  }
 }
 
 function rememberCourse(lesson) {
   try {
     localStorage.setItem(recentCourseKey, lesson.id);
+    const route = params.get("route");
+    if (guideSteps(route, lesson).length) localStorage.setItem(recentGuideKey, route);
+    else localStorage.removeItem(recentGuideKey);
   } catch {
     // 無法儲存時，仍可從首頁選課。
   }
@@ -87,19 +98,37 @@ function syncHomeResume() {
   const link = document.querySelector("#home-primary");
   if (!link) return;
   let recentCourse;
+  let route;
   try {
     recentCourse = findCourse(localStorage.getItem(recentCourseKey));
+    route = localStorage.getItem(recentGuideKey);
   } catch {
     // 無法讀取時，使用當頁已有的進度。
   }
-  const resume = recentCourse ?? lessons.find((lesson) => passedCount(lesson) && !isComplete(lesson));
-  const label = recentCourse ? "繼續上次的課" : resume ? "接著練未完成的課" : "找到我的第一課";
-  link.href = resume ? courseLink(resume.id) : "#choose-first-lesson";
+  const { lesson, route: targetRoute, allDone } = resumeTarget(progress, recentCourse, route);
+  const completed = recentCourse && isComplete(recentCourse);
+  const partial = lesson && !allDone && passedCount(lesson) > 0;
+  let label = "找到我的第一課";
+  if (allDone) label = "開始複習";
+  else if (partial) label = `繼續第 ${firstPending(lesson, progress) + 1} 題`;
+  else if (completed) label = lesson ? "開始下一課" : "探索其他課程";
+  else if (lesson) label = "繼續上次的課";
+  link.href = lesson ? courseLink(lesson.id, targetRoute) + (partial ? "#resume" : "") : "#choose-first-lesson";
   link.firstElementChild.textContent = label;
-  link.lastElementChild.textContent = resume ? "→" : "↓";
+  link.lastElementChild.textContent = lesson ? "→" : "↓";
   const note = document.querySelector("#home-resume");
-  note.textContent = resume?.title ?? "";
-  note.hidden = !resume;
+  const details = [];
+  if (allDone) details.push(`全部 ${lessons.length} 課已完成`);
+  if (lesson) details.push(lesson.title);
+  if (partial) details.push(`已通過 ${passedCount(lesson)}／${questionsFor(lesson).length} 題`);
+  note.textContent = details.join(" · ");
+  note.hidden = !details.length;
+  const review = document.querySelector("#home-review");
+  review.hidden = !completed || allDone;
+  if (!review.hidden) {
+    review.href = courseLink(recentCourse.id, guideSteps(route, recentCourse).length ? route : undefined);
+    review.textContent = `複習上次的課：${recentCourse.title}`;
+  }
 }
 
 function recordPass(lesson, question) {
@@ -127,7 +156,7 @@ function refreshProgress() {
 }
 
 window.addEventListener("storage", (event) => {
-  if (event.key === recentCourseKey) {
+  if (event.key === recentCourseKey || event.key === recentGuideKey) {
     syncHomeResume();
     return;
   }
@@ -205,6 +234,7 @@ function renderHome() {
           <a class="button button-outline" href="${practiceLink}">今天練 3 題 ${arrow}</a>
         </div>
         <p class="home-resume" id="home-resume" hidden></p>
+        <a class="home-review" id="home-review" hidden></a>
       </div>
       <img class="hero-image" src="assets/cafe-hero.webp" alt="" width="1160" height="773" fetchpriority="high">
     </section>
@@ -274,7 +304,7 @@ function renderGuide(key) {
         <div><dt>播放示範</dt><dd>有音訊的課程可用播放器播放。跟讀時，也可以用「播放例句」單獨聽一句。</dd></div>
         <div><dt>查看逐句原文</dt><dd>點「展開原文與繁中對照」後，可以重播任一句，或先隱藏中文練習。</dd></div>
         <div><dt>確認完成狀態</dt><dd>本課題目全部通過後，課程頁和課程列表會顯示「已完成」。</dd></div>
-        <div><dt>接續上次進度</dt><dd>下次用同一個瀏覽器回到首頁，點「繼續上次的課」即可回到課程。</dd></div>
+        <div><dt>接續上次進度</dt><dd>用同一個瀏覽器回到首頁，可從第一個尚未通過的題目繼續。完成後可接著上課或複習。</dd></div>
       </dl>
     </section>`);
 }
@@ -297,14 +327,13 @@ function renderPath(key) {
         ${topics.length ? `<div><label for="catalog-topic">生活情境</label>
           <select id="catalog-topic"><option value="">全部情境</option>${topics.map((topic) => `<option>${html(topic)}</option>`).join("")}</select></div>` : ""}
       </search>
-      <p id="catalog-empty" class="catalog-empty" hidden>找不到符合的課程。可以換個關鍵字${topics.length ? "，或改選全部情境" : ""}。</p>`}
+      <div id="catalog-empty" class="catalog-empty" hidden>
+        <p>找不到符合的課程。可以試試${topics.length ? "「外帶」或「訂位」" : "「be 動詞」或「現在完成式」"}，也可以輸入課號，例如「01」。</p>
+        <button type="button" class="button button-primary">清除篩選，顯示全部課程</button>
+      </div>`}
       ${lessonCards(path.lessons)}
     </section>`);
   if (key !== "phonics") bindCatalog(path.lessons);
-}
-
-function searchWords(text) {
-  return text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
 function bindCatalog(items) {
@@ -312,24 +341,21 @@ function bindCatalog(items) {
   const topic = main.querySelector("#catalog-topic");
   const countLabel = main.querySelector("#catalog-count");
   const empty = main.querySelector("#catalog-empty");
-  const cards = items.map((lesson) => {
-    const text = [lesson.title, lesson.scene, lesson.goal, lesson.task, lesson.id,
-      ...(lesson.grammar?.patterns.map(({ form }) => form) ?? [])].join(" ");
-    const words = searchWords(text);
-    return { id: lesson.id, words: new Set(words), text: words.join(" "),
-      element: main.querySelector(`[data-catalog-lesson="${lesson.id}"]`) };
-  });
+  const catalog = buildCatalog(items);
+  const grid = main.querySelector(".lesson-grid");
+  const cards = new Map([...grid.children].map(card => [card.dataset.catalogLesson, card]));
 
   function filter() {
-    const terms = searchWords(query.value);
     const members = topic?.value ? conversationTopics[topic.value] : null;
-    let count = 0;
-    for (const card of cards) {
-      const visible = (!members || members.includes(card.id)) && terms.every((term) =>
-        /\p{Script=Han}/u.test(term) ? card.text.includes(term) : card.words.has(term));
-      card.element.hidden = !visible;
-      if (visible) count++;
-    }
+    const results = searchCatalog(catalog, query.value, members);
+    const count = results.length;
+    const visible = new Set(results.map(item => item.id));
+    for (const [id, card] of cards) card.hidden = !visible.has(id);
+    // DOM 與畫面使用同一順序，Tab 也會先經過標題符合的課程。
+    results.forEach(({ id }, i) => {
+      const card = cards.get(id);
+      if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i]);
+    });
     const label = `${count} 堂課`;
     if (countLabel.textContent !== label) countLabel.textContent = label;
     empty.hidden = count !== 0;
@@ -337,6 +363,12 @@ function bindCatalog(items) {
 
   query.addEventListener("input", (event) => { if (!event.isComposing) filter(); });
   query.addEventListener("compositionend", filter);
+  empty.querySelector("button").addEventListener("click", () => {
+    query.value = "";
+    if (topic) topic.value = "";
+    filter();
+    query.focus();
+  });
   topic?.addEventListener("change", filter);
   window.addEventListener("pageshow", filter);
   filter();
@@ -489,12 +521,6 @@ function renderQuestion(question, { lesson, action = courseLink(lesson.id), trac
   </form>`;
 }
 
-function guideSteps(key, lesson) {
-  const steps = Object.hasOwn(learningRoutes, key) ? learningRoutes[key].steps : [];
-  const index = steps.findIndex(([id]) => id === lesson.id);
-  return index < 0 ? [] : steps.slice(index).map(([id]) => findCourse(id));
-}
-
 function renderLesson(lesson, route) {
   const group = paths[lesson.path];
   const next = group.lessons[group.lessons.findIndex(({ id }) => id === lesson.id) + 1];
@@ -545,9 +571,7 @@ function renderLesson(lesson, route) {
   document.querySelector(".skip-link").href = "#lesson-title";
   main.querySelector(".practice-jump").addEventListener("click", (event) => {
     event.preventDefault();
-    const form = main.querySelector(".question");
-    form.querySelector("[name=answer]").focus({ preventScroll: true });
-    form.scrollIntoView({ block: "start" });
+    jumpToPractice(lesson);
   });
   for (const question of questionsFor(lesson)) {
     bindQuestion(question, () => recordPass(lesson, question));
@@ -562,6 +586,14 @@ function renderLesson(lesson, route) {
     window.addEventListener("pageshow", syncTranslation);
     syncTranslation();
   }
+}
+
+function jumpToPractice(lesson) {
+  const index = Math.max(0, firstPending(lesson, progress));
+  const form = main.querySelectorAll(".question")[index];
+  const control = form.querySelector("[data-clip], [name=answer]");
+  control.focus({ preventScroll: true });
+  form.scrollIntoView({ block: "start" });
 }
 
 function revealFeedback(feedback) {
@@ -795,3 +827,4 @@ else {
   renderHome();
 }
 syncProgress();
+if (course && location.hash === "#resume") jumpToPractice(course);

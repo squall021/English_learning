@@ -67,6 +67,7 @@ img { display: block; max-inline-size: 100%; }
 .brand-mark::before { inset-inline-start: .49rem; border-radius: .14rem .28rem .1rem .16rem; transform: skewY(10deg); }
 .brand-mark::after { inset-inline-end: .49rem; border-radius: .28rem .14rem .16rem .1rem; transform: skewY(-10deg); }
 .site-nav { display: grid; }
+.nav-short { display: none; }
 .site-nav a {
   position: relative; display: flex; align-items: center; min-block-size: 2.75rem;
   color: var(--muted); font-weight: 700; text-decoration: none;
@@ -126,8 +127,10 @@ img { display: block; max-inline-size: 100%; }
   }
   .site-nav a {
     flex-direction: column; justify-content: center; gap: .25rem; padding: .5rem 0;
-    font-size: clamp(.625rem, 2.85vw, .75rem); line-height: 1.2; text-align: center;
+    font-size: clamp(.75rem, 3.4vw, .8125rem); line-height: 1.2; text-align: center;
   }
+  .nav-full { display: none; }
+  .nav-short { display: inline; }
   .site-nav a[aria-current]::before {
     inset-block-start: 0; inline-size: 1.25rem; block-size: .1875rem;
     border-end-start-radius: .2rem; border-end-end-radius: .2rem;
@@ -148,6 +151,7 @@ img { display: block; max-inline-size: 100%; }
 .hero h1 span { color: var(--coral); }
 .hero-copy > p:not(.hero-kicker, .home-resume) { margin-block: .8rem 1.1rem; color: #e2ebf2; font-size: clamp(.96rem, .9rem + .27vw, 1.12rem); }
 .home-resume { margin-block-start: .58rem; color: #e2ebf2; font-size: .9rem; }
+.home-review { display: inline-block; padding-block: .5rem; color: #ffd1c2; font-size: .94rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .hero-image { inline-size: 100%; block-size: auto; aspect-ratio: 2.05; object-fit: cover; object-position: center 58%; }
 
@@ -299,6 +303,7 @@ img { display: block; max-inline-size: 100%; }
   border: 1px solid #8193a2; border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit;
 }
 .catalog-empty { padding: .85rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--paper); }
+.catalog-empty .button { margin-block-start: .7rem; }
 
 .lesson-layout { display: grid; gap: 1rem; align-items: start; }
 .directory, .lesson-header, .lesson-section, .lesson-end {

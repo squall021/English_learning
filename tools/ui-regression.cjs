@@ -92,6 +92,65 @@ async function run(browser, origin) {
       if (!answer) assert.equal(await p.evaluate(() => document.activeElement.id), "grammar-be-am-answer");
     });
   }
+  await check("手機短名稱和完整輔助名稱，桌機維持全名", phone, async (p, open) => {
+    await open();
+    const nav = p.getByRole("navigation", { name: "主要導覽" });
+    assert.deepEqual((await nav.locator("a").allInnerTexts()).map(t => t.trim()),
+      ["首頁", "會話", "發音", "文法", "閱讀", "指南"]);
+    const link = nav.getByRole("link", { name: "發音與拼讀" });
+    assert.ok(await link.evaluate(a => parseFloat(getComputedStyle(a).fontSize) >= 12));
+    await p.setViewportSize(desktop.viewport);
+    assert.equal((await link.innerText()).trim(), "發音與拼讀");
+  });
+
+  await check("首頁接續亂序進度，完成可前往下一課或複習", phone, async (p, open) => {
+    await open();
+    assert.match(await p.innerText("#home-primary"), /找到我的第一課/);
+    await open(grammar);
+    await open();
+    assert.match(await p.innerText("#home-primary"), /繼續上次的課/);
+    await p.tap("#home-primary");
+    for (const [index, answer] of [[2, "Are you a new member?"], [0, "am"]]) {
+      const form = p.locator("form").nth(index);
+      await form.locator("input").fill(answer);
+      await form.locator(".check-button").tap();
+    }
+    await open();
+    assert.match(await p.innerText("#home-primary"), /第 2 題/);
+    assert.match(await p.innerText("#home-resume"), /2／4/);
+    await p.tap("#home-primary");
+    const second = p.locator("form").nth(1);
+    await second.waitFor();
+    assert.ok(Math.abs((await second.boundingBox()).y) < 100);
+    await p.tap('[for="grammar-be-is-are-is-are"]');
+    await second.locator(".check-button").tap();
+    await p.fill("textarea", "I'm from Taichung. Are you a new member?");
+    await p.locator(".check-button").last().tap();
+    await open();
+    assert.equal(await p.getAttribute("#home-primary", "href"), "?course=grammar-present-simple");
+    await p.getByRole("link", { name: /複習/ }).first().tap();
+    assert.equal(await p.innerText("h1"), "主詞與 be 動詞");
+  });
+
+  await check("課號、中英混寫、別名、空結果復原及情境篩選", desktop, async (p, open) => {
+    await open("?path=grammar");
+    for (const [query, title] of [["BE動詞", "主詞與 be 動詞"], ["第 １ 課", "主詞與 be 動詞"],
+      ["01", "主詞與 be 動詞"], ["簡單現在式", "現在簡單式"], ["for since", "現在完成式 for／since"]]) {
+      await p.fill("#catalog-query", query);
+      const visible = await p.locator(".lesson-card:visible h3").allTextContents();
+      assert.ok(visible[0]?.startsWith(title), query);
+    }
+    await p.fill("#catalog-query", "第999課");
+    await p.locator("#catalog-empty button").first().click();
+    assert.equal(await p.locator(".lesson-card:visible").count(), 35);
+    await open("?path=conversation");
+    await p.selectOption("select", "交通");
+    await p.fill("#catalog-query", "03");
+    assert.equal(await p.locator(".lesson-card:visible").count(), 0);
+    await p.selectOption("select", "餐飲");
+    assert.equal(await p.locator(".lesson-card:visible").count(), 1);
+  });
+
   if (errors.length) throw new Error(errors.length + " 項錯誤");
 }
 
